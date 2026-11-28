@@ -10,6 +10,16 @@ const { drawHeader, drawSection, success, error } = require("./ui");
 const { enableKeyboard, disableKeyboard, clearScreen, waitForKey } = require("./keyboard");
 const { drawKeybindings, renderMenu, moveSelection, isBackKey } = require("./menu");
 
+function escapeAppleScriptString(value) {
+  return String(value).replace(/\\/g, "\\\\").replace(/\"/g, "\\\"");
+}
+
+function runCommand(file, args) {
+  return new Promise((resolve) => {
+    execFile(file, args, (errorObject) => resolve(errorObject || null));
+  });
+}
+
 function getProjectConfig(projectPath) {
   const configPath = path.join(projectPath, ".devtool.json");
 
@@ -40,6 +50,11 @@ async function openMenu(projectPath) {
       name: "Ghostty",
       icon: "⌨️",
       value: "terminal",
+    },
+    {
+      name: "Terminal",
+      icon: "⌨",
+      value: "apple-terminal",
     },
   ];
 
@@ -82,13 +97,9 @@ async function openMenu(projectPath) {
       disableKeyboard();
 
       if (choice === "code") {
-        execFile("code", [projectPath], (errorObject) => {
-          if (errorObject) {
-            error("Could not open VS Code.");
-          } else {
-            success("Opened project in VS Code.");
-          }
-        });
+        const errorObject = await runCommand("code", [projectPath]);
+        if (errorObject) error(`Could not open VS Code: ${errorObject.message}`);
+        else success("Opened project in VS Code.");
 
         await input({
           message: "Press Enter to continue",
@@ -96,13 +107,9 @@ async function openMenu(projectPath) {
       }
 
       if (choice === "finder") {
-        execFile("open", [projectPath], (errorObject) => {
-          if (errorObject) {
-            error("Could not open Finder.");
-          } else {
-            success("Opened project in Finder.");
-          }
-        });
+        const errorObject = await runCommand("open", [projectPath]);
+        if (errorObject) error(`Could not open Finder: ${errorObject.message}`);
+        else success("Opened project in Finder.");
 
         await input({
           message: "Press Enter to continue",
@@ -117,7 +124,7 @@ async function openMenu(projectPath) {
             `tell application "Ghostty"
               activate
               set cfg to new surface configuration
-              set initial working directory of cfg to "${projectPath.replace(/\\/g, "\\\\").replace(/"/g, '\\"')}"
+              set initial working directory of cfg to "${escapeAppleScriptString(projectPath)}"
               new window with configuration cfg
             end tell`,
           ],
@@ -127,13 +134,34 @@ async function openMenu(projectPath) {
           },
         );
 
-        child.unref();
-
-        success("Opened Ghostty.");
+        const launchResult = await new Promise((resolve) => {
+          child.once("error", (errorObject) => resolve({ error: errorObject }));
+          child.once("close", (code) => resolve({ code }));
+        });
+        if (launchResult.error) error(`Could not open Ghostty: ${launchResult.error.message}`);
+        else if (launchResult.code === 0) success("Opened project in Ghostty.");
+        else error(`Could not open Ghostty (osascript exited with code ${launchResult.code}).`);
 
         await input({
           message: "Press Enter to continue",
         });
+      }
+
+      if (choice === "apple-terminal") {
+        const escapedPath = escapeAppleScriptString(projectPath);
+        const child = spawn("osascript", ["-e", `tell application "Terminal"
+          activate
+          do script "cd " & quoted form of "${escapedPath}"
+        end tell`], { stdio: "ignore" });
+        const launchResult = await new Promise((resolve) => {
+          child.once("error", (errorObject) => resolve({ error: errorObject }));
+          child.once("close", (code) => resolve({ code }));
+        });
+        if (launchResult.error) error(`Could not open Terminal: ${launchResult.error.message}`);
+        else if (launchResult.code === 0) success("Opened project in Terminal.");
+        else error(`Could not open Terminal (osascript exited with code ${launchResult.code}).`);
+
+        await input({ message: "Press Enter to continue" });
       }
 
       enableKeyboard();
@@ -201,7 +229,7 @@ async function runMenu(projectPath) {
       disableKeyboard();
 
       if (choice === "run") {
-        runProject(projectPath);
+        await runProject(projectPath);
 
         await input({
           message: "Press Enter to continue",

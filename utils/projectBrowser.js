@@ -161,7 +161,7 @@ async function searchProjects(startPath) {
 
   const query = (
     await input({
-      message: "Project name:",
+      message: "Project name or type:",
     })
   )
     .trim()
@@ -172,14 +172,18 @@ async function searchProjects(startPath) {
     return;
   }
 
-  const matches = scanProjects(startPath).filter((projectPath) => path.basename(projectPath).toLowerCase().includes(query));
+  const matches = scanProjects(startPath).filter((projectPath) => {
+    const nameMatches = path.basename(projectPath).toLowerCase().includes(query);
+    const typeMatches = (getProjectType(projectPath) || "Project").toLowerCase().includes(query);
+    return nameMatches || typeMatches;
+  });
 
   if (!matches.length) {
     clearScreen();
 
     drawHeader("DEVTOOL", "Search");
 
-    info(`No projects matching "${query}" were found.`);
+    info(`No projects matching "${query}" by name or type were found.`);
 
     console.log("");
     console.log("  Press any key to continue...");

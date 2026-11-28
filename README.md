@@ -7,13 +7,13 @@ DevTool gives you one interactive place to browse your local development folders
 ## Features
 
 - **Browse projects** — navigate folders and select projects from an interactive terminal menu.
-- **Search projects** — press `/` in the project browser to search project names.
-- **Open projects** — open a selected project in Visual Studio Code, Ghostty, or Finder.
+- **Search projects** — press `/` in the project browser to search by project name or type.
+- **Open projects** — open a selected project in Visual Studio Code, Ghostty, macOS Terminal, or Finder.
 - **Create projects** — generate a project from one of the included templates.
 - **Import projects** — register an existing folder, with a warning if a matching project is already registered.
 - **Manage projects** — view project information, rename, move, run, install dependencies, or delete a project.
 - **Configure locations** — choose your main projects directory and the location used when creating projects.
-- **Manage settings** — clear recent-project data or reset DevTool's settings.
+- **Manage settings** — choose project locations, change the color theme, or reset DevTool's settings.
 - **Responsive terminal UI** — menus adapt to terminal width and height, with project breadcrumbs, separate folder and action groups, item counts, selected-project details, colored templates, and consistent success and error messages.
 
 ## Requirements

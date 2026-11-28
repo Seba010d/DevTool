@@ -3,7 +3,7 @@ const path = require("path");
 const { exec } = require("child_process");
 const { success, error } = require("./ui");
 
-function runProject(projectPath) {
+async function runProject(projectPath) {
   const packagePath = path.join(projectPath, "package.json");
   const devtoolPath = path.join(projectPath, ".devtool.json");
 
@@ -51,13 +51,15 @@ function runProject(projectPath) {
     new window with configuration cfg
   end tell'`;
 
-  exec(command, (errorObject) => {
-    if (errorObject) {
-      error(`Could not start ${projectName}.`);
-      return;
-    }
-
-    success(`Started ${projectName}.`);
+  await new Promise((resolve) => {
+    exec(command, (errorObject) => {
+      if (errorObject) {
+        error(`Could not start ${projectName}: ${errorObject.message}`);
+      } else {
+        success(`Started ${projectName}.`);
+      }
+      resolve();
+    });
   });
 }
 
