@@ -39,7 +39,7 @@ function truncateText(value, width) {
   return `${result}…`;
 }
 
-function drawHeader(title, subtitle = "") {
+function drawHeader(title, subtitle = "", clear = true) {
   const width = getWidth();
   const insideWidth = width - 4;
   const pageTitle = title.replace(/^DEVTOOL\s*\/?\s*/i, "") || subtitle || "Project launcher";
@@ -52,7 +52,7 @@ function drawHeader(title, subtitle = "") {
   const brandLine = `${colors.gray}│${colors.reset} ${brand}${" ".repeat(brandGap)}${brandTag} ${colors.gray}│${colors.reset}`;
   const pageLine = `${colors.gray}│${colors.reset} ${padText(`${colors.brightWhite || colors.white}\x1b[1m${truncateText(pageTitle.toUpperCase(), insideWidth)}${colors.reset}`, insideWidth)} ${colors.gray}│${colors.reset}`;
 
-  console.clear();
+  if (clear) console.clear();
   console.log("");
   console.log(top);
   console.log(brandLine);
@@ -88,7 +88,7 @@ function drawSection(title) {
   console.log(`${colors.gray}╭─ ${colors.brightCyan}${visibleTitle}${colors.gray} ${"─".repeat(lineLength)}╮${colors.reset}`);
 }
 
-function drawInfoPanel(title, fields = []) {
+function drawInfoPanel(title, fields = [], bodyRows = null) {
   const width = getWidth();
   const innerWidth = width - 4;
   const visibleTitle = truncateText(title, width - 8);
@@ -96,9 +96,17 @@ function drawInfoPanel(title, fields = []) {
   console.log(`${colors.gray}╭─ ${colors.brightCyan}\x1b[1m${visibleTitle}${colors.reset}${colors.gray} ${rule}╮${colors.reset}`);
 
   const labelWidth = Math.min(18, Math.max(6, Math.floor(innerWidth * 0.4), ...fields.map(([label]) => getDisplayWidth(label))));
+  const panelLines = [];
   for (const [label, value] of fields) {
     const prefix = `${label.padEnd(labelWidth)}  `;
     const text = `${prefix}${String(value ?? "—")}`;
+    if (Number.isInteger(bodyRows) && bodyRows >= 0) {
+      const visibleValue = truncateText(String(value ?? "—"), Math.max(1, innerWidth - labelWidth - 2));
+      const formatted = `${colors.brightCyan}${label.padEnd(labelWidth)}${colors.reset}  ${colors.white}${visibleValue}${colors.reset}`;
+      panelLines.push(`${colors.gray}│${colors.reset} ${padText(formatted, innerWidth)} ${colors.gray}│${colors.reset}`);
+      continue;
+    }
+
     const lines = [];
     let line = "";
     for (const char of text) {
@@ -115,9 +123,17 @@ function drawInfoPanel(title, fields = []) {
       const formatted = index === 0
         ? `${colors.brightCyan}${fieldLine.slice(0, labelWidth)}${colors.reset}  ${colors.white}${fieldLine.slice(labelWidth + 2)}${colors.reset}`
         : `  ${colors.white}${fieldLine}${colors.reset}`;
-      console.log(`${colors.gray}│${colors.reset} ${padText(formatted, innerWidth)} ${colors.gray}│${colors.reset}`);
+      panelLines.push(`${colors.gray}│${colors.reset} ${padText(formatted, innerWidth)} ${colors.gray}│${colors.reset}`);
     });
   }
+
+  if (Number.isInteger(bodyRows) && bodyRows >= 0) {
+    panelLines.length = Math.min(panelLines.length, bodyRows);
+    while (panelLines.length < bodyRows) {
+      panelLines.push(`${colors.gray}│${colors.reset}${" ".repeat(width - 2)}${colors.gray}│${colors.reset}`);
+    }
+  }
+  panelLines.forEach((line) => console.log(line));
 
   console.log(`${colors.gray}╰${"─".repeat(width - 2)}╯${colors.reset}`);
 }

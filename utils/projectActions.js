@@ -5,7 +5,7 @@ const { execFile, spawn } = require("child_process");
 
 const chooseFolder = require("./folderBrowser");
 const runProject = require("./projectRunner");
-const { addRecentProject, loadConfig, updateRecentProject } = require("./config");
+const { loadConfig } = require("./config");
 const { drawHeader, drawSection, success, error } = require("./ui");
 const { enableKeyboard, disableKeyboard, clearScreen, waitForKey } = require("./keyboard");
 const { drawKeybindings, renderMenu, moveSelection, isBackKey } = require("./menu");
@@ -317,7 +317,6 @@ async function renameProject(projectPath) {
   }
 
   fs.renameSync(projectPath, newPath);
-  updateRecentProject(projectPath, newPath);
 
   const configPath = path.join(newPath, ".devtool.json");
 
@@ -382,7 +381,6 @@ async function moveProject(projectPath) {
   }
 
   fs.renameSync(projectPath, newPath);
-  updateRecentProject(projectPath, newPath);
 
   success(`Moved ${path.basename(projectPath)}.`);
 
@@ -533,8 +531,6 @@ async function manageMenu(projectPath) {
 }
 
 async function projectActions(projectPath) {
-  addRecentProject(projectPath);
-
   const choices = [
     {
       name: "Open",

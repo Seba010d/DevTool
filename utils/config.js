@@ -35,7 +35,6 @@ function getDefaultConfig() {
   return {
     projectsLocation,
     lastProjectLocation: projectsLocation,
-    recentProjects: [],
     theme: "ocean",
   };
 }
@@ -62,7 +61,6 @@ function loadConfig() {
     ...config,
     projectsLocation,
     lastProjectLocation,
-    recentProjects: Array.isArray(config.recentProjects) ? config.recentProjects : [],
     theme,
   };
 }
@@ -82,47 +80,10 @@ function saveConfig(config) {
     ...config,
     projectsLocation,
     lastProjectLocation,
-    recentProjects: Array.isArray(config.recentProjects) ? config.recentProjects : [],
     theme,
   };
 
   fs.writeFileSync(userConfigPath, JSON.stringify(savedConfig, null, 2) + "\n");
-}
-
-function addRecentProject(projectPath) {
-  const config = loadConfig();
-
-  const recentProjects = config.recentProjects.filter((recentPath) => recentPath !== projectPath);
-
-  recentProjects.unshift(projectPath);
-
-  config.recentProjects = recentProjects.slice(0, 10);
-
-  saveConfig(config);
-}
-
-function removeRecentProject(projectPath) {
-  const config = loadConfig();
-
-  config.recentProjects = config.recentProjects.filter((recentPath) => recentPath !== projectPath);
-
-  saveConfig(config);
-}
-
-function updateRecentProject(oldPath, newPath) {
-  const config = loadConfig();
-
-  config.recentProjects = config.recentProjects.map((recentPath) => (recentPath === oldPath ? newPath : recentPath));
-
-  saveConfig(config);
-}
-
-function clearRecentProjects() {
-  const config = loadConfig();
-
-  config.recentProjects = [];
-
-  saveConfig(config);
 }
 
 function resetConfig() {
@@ -132,9 +93,5 @@ function resetConfig() {
 module.exports = {
   loadConfig,
   saveConfig,
-  addRecentProject,
-  removeRecentProject,
-  updateRecentProject,
-  clearRecentProjects,
   resetConfig,
 };

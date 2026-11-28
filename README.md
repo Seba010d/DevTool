@@ -84,7 +84,6 @@ Open **Settings** to:
 
 - Change the main projects directory.
 - Choose the last-used project creation location.
-- Clear recent-project data.
 - Reset DevTool's settings.
 
 Settings are saved to:

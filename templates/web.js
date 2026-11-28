@@ -44,7 +44,7 @@ h1 { margin-bottom: 0.5rem; }
       version: "1.0.0",
       private: true,
       scripts: { build: "sass scss/style.scss Assets/Css/style.css", watch: "sass --watch scss/style.scss:Assets/Css/style.css" },
-      devDependencies: { sass: "^1.0.0" },
+      devDependencies: { sass: "^1.108.2" },
     }, null, 2) + "\n");
   }
 };

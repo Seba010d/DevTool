@@ -85,26 +85,31 @@ function renderChoice(choice, selected) {
   return `${pointer}  ${styledIcon}  ${name}${meta}`;
 }
 
-function renderChoiceList({ section, choices, selectedIndex = 0, emptyMessage = "No items to show.", reservedRows = 0, fillHeight = true }) {
+function renderChoiceList({ section, choices, selectedIndex = 0, emptyMessage = "No items to show.", reservedRows = 0, fillHeight = true, maxVisibleChoices = null }) {
   const width = getWidth();
+  const visibleCount = Number.isInteger(maxVisibleChoices) && maxVisibleChoices > 0
+    ? Math.min(choices.length, maxVisibleChoices)
+    : choices.length;
+  const firstIndex = Math.max(0, Math.min(selectedIndex - Math.floor(visibleCount / 2), choices.length - visibleCount));
+  const visibleChoices = choices.slice(firstIndex, firstIndex + visibleCount);
   const title = section || "OPTIONS";
   const count = choices.length ? (selectedIndex >= 0 ? `${selectedIndex + 1} / ${choices.length}` : `${choices.length} items`) : "0 items";
   const visibleTitle = truncateText(title, Math.max(1, width - getDisplayWidth(count) - 10));
   const topFill = "─".repeat(Math.max(1, width - getDisplayWidth(visibleTitle) - getDisplayWidth(count) - 7));
   console.log(`${colors.gray}╭─ ${colors.brightCyan}\x1b[1m${visibleTitle}${colors.reset}${colors.gray} ${topFill} ${colors.brightYellow}${count}${colors.gray}─╮${colors.reset}`);
 
-  const extraRows = fillHeight ? Math.max(0, (process.stdout.rows || 24) - choices.length - 13 - reservedRows) : 0;
+  const extraRows = fillHeight ? Math.max(0, (process.stdout.rows || 24) - visibleChoices.length - 13 - reservedRows) : 0;
   const topPadding = Math.floor(extraRows / 2);
   const bottomPadding = extraRows - topPadding;
   const blankRow = `${colors.gray}│${colors.reset}${" ".repeat(width - 2)}${colors.gray}│${colors.reset}`;
   for (let row = 0; row < topPadding; row += 1) console.log(blankRow);
 
-  if (!choices.length) {
+  if (!visibleChoices.length) {
     const visibleMessage = truncateText(emptyMessage, width - 4);
     console.log(`${colors.gray}│${colors.reset} ${visibleMessage}${" ".repeat(Math.max(0, width - getDisplayWidth(visibleMessage) - 3))}${colors.gray}│${colors.reset}`);
   } else {
-    choices.forEach((choice, index) => {
-      const rendered = renderChoice(choice, index === selectedIndex);
+    visibleChoices.forEach((choice, index) => {
+      const rendered = renderChoice(choice, firstIndex + index === selectedIndex);
       const innerWidth = width - 4;
       const content = getDisplayWidth(rendered) > innerWidth ? rendered : `${rendered}${" ".repeat(innerWidth - getDisplayWidth(rendered))}`;
       console.log(`${colors.gray}│${colors.reset} ${content} ${colors.gray}│${colors.reset}`);
@@ -116,18 +121,23 @@ function renderChoiceList({ section, choices, selectedIndex = 0, emptyMessage = 
   console.log(`${colors.gray}╰${"─".repeat(width - 2)}╯${colors.reset}`);
 }
 
-function renderMenu({ title, subtitle, section, choices, selectedIndex = 0, header, footer = DEFAULT_KEYBINDINGS }) {
-  clearScreen();
+function renderMenu({ title, subtitle, section, choices, selectedIndex = 0, header, footer = DEFAULT_KEYBINDINGS, redraw = false }) {
+  if (redraw) {
+    process.stdout.write("\x1b[H");
+  } else {
+    clearScreen();
+  }
 
   if (header) {
     header();
   } else {
-    drawHeader(title, subtitle);
+    drawHeader(title, subtitle, false);
   }
 
   renderChoiceList({ section, choices, selectedIndex });
 
   drawKeybindings(footer);
+  if (redraw) process.stdout.write("\x1b[J");
 }
 
 function moveSelection(currentIndex, direction, itemCount) {
@@ -150,7 +160,7 @@ function isBackKey(key) {
   return key?.name === "escape" || key?.name === "q" || key?.name === "Q";
 }
 
-async function selectMenu({ title, subtitle, section, choices, selectedIndex = 0, footer = DEFAULT_KEYBINDINGS, onRender }) {
+async function selectMenu({ title, subtitle, section, choices, selectedIndex = 0, footer = DEFAULT_KEYBINDINGS, onRender, redraw = true }) {
   enableKeyboard();
 
   try {
@@ -165,6 +175,7 @@ async function selectMenu({ title, subtitle, section, choices, selectedIndex = 0
           choices,
           selectedIndex,
           footer,
+          redraw,
         });
       }
 

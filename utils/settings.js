@@ -37,11 +37,6 @@ async function openSettings() {
       value: "theme",
     },
     {
-      name: "Clear recent projects",
-      icon: "🧹",
-      value: "clear",
-    },
-    {
       name: "Reset settings",
       icon: "↩",
       value: "reset",
@@ -186,26 +181,6 @@ async function openSettings() {
           success(`Color theme changed to ${themes[config.theme].name}.`);
           await input({ message: "Press Enter to continue" });
         }
-
-        enableKeyboard();
-      }
-
-      if (choice === "clear") {
-        disableKeyboard();
-
-        config.recentProjects = [];
-
-        saveConfig(config);
-
-        clearScreen();
-
-        drawHeader("DEVTOOL / SETTINGS", "Clear recent projects");
-
-        success("Recent projects cleared.");
-
-        await input({
-          message: "Press Enter to continue",
-        });
 
         enableKeyboard();
       }

@@ -11,7 +11,8 @@ const isProject = require("./projectDetector");
 
 function renderFolderList(currentPath, entries, choices, selectedIndex) {
   const location = path.relative(process.env.HOME || "", currentPath) || currentPath;
-  drawHeader("DEVTOOL / LOCATION", location);
+  process.stdout.write("\x1b[H");
+  drawHeader("DEVTOOL / LOCATION", location, false);
   const folderChoices = choices.slice(0, entries.length);
   const actionChoices = choices.slice(entries.length);
 
@@ -21,6 +22,7 @@ function renderFolderList(currentPath, entries, choices, selectedIndex) {
     selectedIndex: selectedIndex < entries.length ? selectedIndex : -1,
     emptyMessage: "No folders here. Use the actions below to continue.",
     fillHeight: false,
+    maxVisibleChoices: Math.max(1, (process.stdout.rows || 24) - 19),
   });
 
   console.log("");
@@ -32,6 +34,7 @@ function renderFolderList(currentPath, entries, choices, selectedIndex) {
   });
 
   drawKeybindings("↑↓ Move    Enter Open or choose    Q Cancel");
+  process.stdout.write("\x1b[J");
 }
 
 async function chooseFolder(startPath) {

@@ -230,7 +230,7 @@ table {
           .replace(/[^a-z0-9-]/g, "-"),
         version: "1.0.0",
         scripts: { build: "sass scss/style.scss Assets/Css/Style.css" },
-        devDependencies: { sass: "^1.0.0" },
+        devDependencies: { sass: "^1.108.2" },
       },
       null,
       2,

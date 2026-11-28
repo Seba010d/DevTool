@@ -115,11 +115,11 @@ function renderProjectDetails(entry, currentPath) {
       ["Status", "No projects or folders here yet"],
       ["Next", "Create a project from the main menu"],
       ["Location", currentPath],
-    ]);
+    ], 5);
     return;
   }
 
-  drawInfoPanel(entry.type === "project" ? "SELECTED PROJECT" : "SELECTED FOLDER", getProjectDetailFields(entry));
+  drawInfoPanel(entry.type === "project" ? "SELECTED PROJECT" : "SELECTED FOLDER", getProjectDetailFields(entry), 5);
 }
 
 function renderBreadcrumb(startPath, currentPath) {
@@ -129,9 +129,9 @@ function renderBreadcrumb(startPath, currentPath) {
 }
 
 function renderProjectList(startPath, currentPath, entries, selectedIndex) {
-  clearScreen();
+  process.stdout.write("\x1b[H");
 
-  drawHeader("DEVTOOL", `Projects · ${path.relative(process.env.HOME || "", currentPath) || currentPath}`);
+  drawHeader("DEVTOOL", `Projects · ${path.relative(process.env.HOME || "", currentPath) || currentPath}`, false);
   renderBreadcrumb(startPath, currentPath);
   const projectCount = entries.filter((entry) => entry.type === "project").length;
   const folderCount = entries.length - projectCount;
@@ -140,11 +140,13 @@ function renderProjectList(startPath, currentPath, entries, selectedIndex) {
     choices: entries.map((entry) => ({ name: entry.name, icon: entry.icon, meta: entry.projectType || (entry.type === "folder" ? "Folder" : "Project"), value: entry.path })),
     selectedIndex,
     emptyMessage: "Nothing here yet. Create a project from the main menu.",
-    reservedRows: 8,
+    reservedRows: 12,
+    maxVisibleChoices: Math.max(1, (process.stdout.rows || 24) - 22),
   });
   renderProjectDetails(entries[selectedIndex], currentPath);
 
   drawKeybindings("↑↓ Move    Enter Open    / Search    Q Back");
+  process.stdout.write("\x1b[J");
 }
 
 async function searchProjects(startPath) {
@@ -202,18 +204,20 @@ async function searchProjects(startPath) {
   let selectedIndex = 0;
 
   while (true) {
-    clearScreen();
+    process.stdout.write("\x1b[H");
 
-    drawHeader("DEVTOOL", `Search · ${entries.length} result${entries.length === 1 ? "" : "s"}`);
+    drawHeader("DEVTOOL", `Search · ${entries.length} result${entries.length === 1 ? "" : "s"}`, false);
     renderChoiceList({
       section: `RESULTS · "${query}"`,
       choices: entries.map((entry) => ({ name: entry.name, icon: entry.icon, meta: entry.projectType || "Project", value: entry.path })),
       selectedIndex,
-      reservedRows: 8,
+      reservedRows: 12,
+      maxVisibleChoices: Math.max(1, (process.stdout.rows || 24) - 22),
     });
     renderProjectDetails(entries[selectedIndex], startPath);
 
     drawKeybindings("↑↓ Move    Enter Open    Q Back");
+    process.stdout.write("\x1b[J");
 
     const key = await waitForKey();
 

@@ -47,7 +47,7 @@ function runProject(projectPath) {
     activate
     set cfg to new surface configuration
     set initial working directory of cfg to "${escapedPath}"
-    set command of cfg to "/bin/zsh -lc '\\''eval \\\\"$(/opt/homebrew/bin/brew shellenv)\\\\"; ${escapedCommand}'\\''"
+    set command of cfg to "/bin/zsh -lc '\\''if command -v brew >/dev/null 2>&1; then eval \\\\"$(brew shellenv)\\\\"; fi; ${escapedCommand}'\\''"
     new window with configuration cfg
   end tell'`;
 

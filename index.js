@@ -59,7 +59,8 @@ async function getProjectName() {
 
   try {
     while (true) {
-      drawHeader("DEVTOOL", "Create a new project");
+      process.stdout.write("\x1b[H");
+      drawHeader("DEVTOOL", "Create a new project", false);
 
       drawSection("PROJECT NAME");
       console.log("");
@@ -68,6 +69,7 @@ async function getProjectName() {
       if (validationMessage) console.log(`${colors.brightRed}  ⚠ ${validationMessage}${colors.reset}`);
       console.log("");
       drawFooter("Type a name    Enter Continue    Esc Cancel");
+      process.stdout.write("\x1b[J");
 
       const key = await waitForKey();
 
@@ -392,6 +394,7 @@ async function main() {
       title: "DEVTOOL",
       subtitle: "Project Launcher",
       section: "QUICK ACTIONS",
+      redraw: true,
       choices: [
         {
           name: "Projects",
