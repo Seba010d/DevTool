@@ -232,8 +232,6 @@ async function runMenu(projectPath) {
 async function showProjectInfo(projectPath) {
   const config = getProjectConfig(projectPath);
 
-  disableKeyboard();
-
   clearScreen();
 
   drawHeader("DEVTOOL / INFO", path.basename(projectPath));
@@ -253,8 +251,6 @@ async function showProjectInfo(projectPath) {
   drawKeybindings("Enter Continue    Q Back");
 
   await waitForKey();
-
-  enableKeyboard();
 }
 
 async function renameProject(projectPath) {

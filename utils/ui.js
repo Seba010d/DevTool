@@ -1,3 +1,4 @@
+const { writeLine } = require("./terminalFrame");
 const { colors } = require("./colors");
 
 function getWidth() {
@@ -43,6 +44,13 @@ function drawHeader(title, subtitle = "", clear = true) {
   const width = getWidth();
   const insideWidth = width - 4;
   const pageTitle = title.replace(/^DEVTOOL\s*\/?\s*/i, "") || subtitle || "Project launcher";
+  if (clear) console.clear();
+  if (process.stdout.rows && process.stdout.rows < 18) {
+    writeLine(`${colors.brightCyan}${truncateText(`DEVTOOL · ${pageTitle}`, width - 1)}${colors.reset}`);
+    writeLine(pageTitle === subtitle ? "" : truncateText(subtitle, width - 1));
+    return;
+  }
+
   const top = `${colors.gray}╭${"─".repeat(width - 2)}╮${colors.reset}`;
   const bottom = `${colors.gray}╰${"─".repeat(width - 2)}╯${colors.reset}`;
   const divider = `${colors.gray}├${"─".repeat(width - 2)}┤${colors.reset}`;
@@ -52,19 +60,18 @@ function drawHeader(title, subtitle = "", clear = true) {
   const brandLine = `${colors.gray}│${colors.reset} ${brand}${" ".repeat(brandGap)}${brandTag} ${colors.gray}│${colors.reset}`;
   const pageLine = `${colors.gray}│${colors.reset} ${padText(`${colors.brightWhite || colors.white}\x1b[1m${truncateText(pageTitle.toUpperCase(), insideWidth)}${colors.reset}`, insideWidth)} ${colors.gray}│${colors.reset}`;
 
-  if (clear) console.clear();
-  console.log("");
-  console.log(top);
-  console.log(brandLine);
-  console.log(divider);
-  console.log(pageLine);
+  writeLine("");
+  writeLine(top);
+  writeLine(brandLine);
+  writeLine(divider);
+  writeLine(pageLine);
 
   if (subtitle && pageTitle.toLowerCase() !== subtitle.toLowerCase()) {
-    console.log(`${colors.gray}│${colors.reset} ${padText(`${colors.gray}${truncateText(subtitle, insideWidth)}${colors.reset}`, insideWidth)} ${colors.gray}│${colors.reset}`);
+    writeLine(`${colors.gray}│${colors.reset} ${padText(`${colors.gray}${truncateText(subtitle, insideWidth)}${colors.reset}`, insideWidth)} ${colors.gray}│${colors.reset}`);
   }
 
-  console.log(bottom);
-  console.log("");
+  writeLine(bottom);
+  writeLine("");
 }
 
 function drawProjectRow({ selected = false, icon = "📁", name, meta = "" }) {
@@ -74,18 +81,18 @@ function drawProjectRow({ selected = false, icon = "📁", name, meta = "" }) {
   const metaWidth = getDisplayWidth(meta);
   const gap = Math.max(2, contentWidth - getDisplayWidth(pointer) - getDisplayWidth(label) - metaWidth - 2);
   const line = `${pointer}  ${label}${" ".repeat(gap)}${colors.gray}${meta}${colors.reset}`;
-  console.log(`${colors.gray}│${colors.reset} ${padText(line, getWidth() - 4)} ${colors.gray}│${colors.reset}`);
+  writeLine(`${colors.gray}│${colors.reset} ${padText(line, getWidth() - 4)} ${colors.gray}│${colors.reset}`);
 }
 
 function drawDivider() {
-  console.log(`${colors.gray}├${"─".repeat(getWidth() - 2)}┤${colors.reset}`);
+  writeLine(`${colors.gray}├${"─".repeat(getWidth() - 2)}┤${colors.reset}`);
 }
 
 function drawSection(title) {
   const width = getWidth();
   const visibleTitle = truncateText(title, width - 8);
   const lineLength = Math.max(1, width - getDisplayWidth(visibleTitle) - 5);
-  console.log(`${colors.gray}╭─ ${colors.brightCyan}${visibleTitle}${colors.gray} ${"─".repeat(lineLength)}╮${colors.reset}`);
+  writeLine(`${colors.gray}╭─ ${colors.brightCyan}${visibleTitle}${colors.gray} ${"─".repeat(lineLength)}╮${colors.reset}`);
 }
 
 function drawInfoPanel(title, fields = [], bodyRows = null) {
@@ -93,7 +100,7 @@ function drawInfoPanel(title, fields = [], bodyRows = null) {
   const innerWidth = width - 4;
   const visibleTitle = truncateText(title, width - 8);
   const rule = "─".repeat(Math.max(1, width - getDisplayWidth(visibleTitle) - 5));
-  console.log(`${colors.gray}╭─ ${colors.brightCyan}\x1b[1m${visibleTitle}${colors.reset}${colors.gray} ${rule}╮${colors.reset}`);
+  writeLine(`${colors.gray}╭─ ${colors.brightCyan}\x1b[1m${visibleTitle}${colors.reset}${colors.gray} ${rule}╮${colors.reset}`);
 
   const labelWidth = Math.min(18, Math.max(6, Math.floor(innerWidth * 0.4), ...fields.map(([label]) => getDisplayWidth(label))));
   const panelLines = [];
@@ -133,27 +140,27 @@ function drawInfoPanel(title, fields = [], bodyRows = null) {
       panelLines.push(`${colors.gray}│${colors.reset}${" ".repeat(width - 2)}${colors.gray}│${colors.reset}`);
     }
   }
-  panelLines.forEach((line) => console.log(line));
+  panelLines.forEach((line) => writeLine(line));
 
-  console.log(`${colors.gray}╰${"─".repeat(width - 2)}╯${colors.reset}`);
+  writeLine(`${colors.gray}╰${"─".repeat(width - 2)}╯${colors.reset}`);
 }
 
 function drawFooter(text = "DevTool") {
-  console.log("");
-  console.log(`${colors.gray}  ${text}${colors.reset}`);
-  console.log("");
+  writeLine("");
+  writeLine(`${colors.gray}  ${text}${colors.reset}`);
+  writeLine("");
 }
 
 function drawStatus(kind, message) {
   const width = getWidth();
   const innerWidth = width - 4;
-  console.log("");
+  writeLine("");
   const isSuccess = kind === "SUCCESS";
   const color = isSuccess ? colors.brightGreen : colors.brightRed;
   const symbol = isSuccess ? "✓" : "✕";
   const label = `${symbol}  ${kind}`;
   const headerFill = "─".repeat(Math.max(1, width - getDisplayWidth(label) - 4));
-  console.log(`${color}╭─ ${label}${colors.gray}${headerFill}╮${colors.reset}`);
+  writeLine(`${color}╭─ ${label}${colors.gray}${headerFill}╮${colors.reset}`);
 
   const lines = [];
   let line = "";
@@ -174,11 +181,11 @@ function drawStatus(kind, message) {
 
   for (const messageLine of lines) {
     const visibleLine = truncateText(messageLine, innerWidth);
-    console.log(`${colors.gray}│${colors.reset} ${padText(`${color}${visibleLine}${colors.reset}`, innerWidth)} ${colors.gray}│${colors.reset}`);
+    writeLine(`${colors.gray}│${colors.reset} ${padText(`${color}${visibleLine}${colors.reset}`, innerWidth)} ${colors.gray}│${colors.reset}`);
   }
 
-  console.log(`${color}╰${"─".repeat(width - 2)}╯${colors.reset}`);
-  console.log("");
+  writeLine(`${color}╰${"─".repeat(width - 2)}╯${colors.reset}`);
+  writeLine("");
 }
 
 function success(message) { drawStatus("SUCCESS", message); }
@@ -186,7 +193,7 @@ function success(message) { drawStatus("SUCCESS", message); }
 function error(message) { drawStatus("ERROR", message); }
 
 function info(message) {
-  console.log(`${colors.gray}  ${message}${colors.reset}`);
+  writeLine(`${colors.gray}  ${message}${colors.reset}`);
 }
 
 module.exports = { getWidth, getDisplayWidth, padText, truncateText, drawHeader, drawProjectRow, drawDivider, drawSection, drawInfoPanel, drawFooter, success, error, info };

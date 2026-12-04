@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 
+const { renderFrame, writeLine } = require("./utils/terminalFrame");
 const fs = require("fs");
 const path = require("path");
 
@@ -59,17 +60,17 @@ async function getProjectName() {
 
   try {
     while (true) {
-      process.stdout.write("\x1b[H");
-      drawHeader("DEVTOOL", "Create a new project", false);
+      renderFrame(() => {
+        drawHeader("DEVTOOL", "Create a new project", false);
 
-      drawSection("PROJECT NAME");
-      console.log("");
+        drawSection("PROJECT NAME");
+        writeLine("");
 
-      console.log(`  ${colors.gray}❯${colors.reset} ${value}${colors.brightCyan}▏${colors.reset}`);
-      if (validationMessage) console.log(`${colors.brightRed}  ⚠ ${validationMessage}${colors.reset}`);
-      console.log("");
-      drawFooter("Type a name    Enter Continue    Esc Cancel");
-      process.stdout.write("\x1b[J");
+        writeLine(`  ${colors.gray}❯${colors.reset} ${value}${colors.brightCyan}▏${colors.reset}`);
+        if (validationMessage) writeLine(`${colors.brightRed}  ⚠ ${validationMessage}${colors.reset}`);
+        writeLine("");
+        drawFooter("Type a name    Enter Continue    Esc Cancel");
+      });
 
       const key = await waitForKey();
 
@@ -394,7 +395,6 @@ async function main() {
       title: "DEVTOOL",
       subtitle: "Project Launcher",
       section: "QUICK ACTIONS",
-      redraw: true,
       choices: [
         {
           name: "Projects",

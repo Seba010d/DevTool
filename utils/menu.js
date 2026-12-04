@@ -1,4 +1,5 @@
-const { enableKeyboard, disableKeyboard, clearScreen, waitForKey } = require("./keyboard");
+const { renderFrame, writeLine } = require("./terminalFrame");
+const { enableKeyboard, disableKeyboard, waitForKey } = require("./keyboard");
 const { drawHeader, getWidth, truncateText } = require("./ui");
 const { colors } = require("./colors");
 
@@ -31,7 +32,7 @@ function padDisplayWidth(value, width) {
   return value + " ".repeat(width - currentWidth);
 }
 
-function drawKeybindings(bindings = DEFAULT_KEYBINDINGS) {
+function getKeybindingLines(bindings = DEFAULT_KEYBINDINGS) {
   const keyNames = /^(↑↓|Enter|Return|Q|Esc|Escape|\/|Ctrl\+C|Any key|Press any key)(?=\s|$)/i;
   const visibleParts = bindings
     .split(/\s{2,}/)
@@ -60,10 +61,13 @@ function drawKeybindings(bindings = DEFAULT_KEYBINDINGS) {
     }
   }
   if (line) bindingLines.push(line);
+  return bindingLines;
+}
 
-  console.log("");
-  console.log(`  ${colors.gray}${"─".repeat(Math.max(1, getWidth() - 4))}${colors.reset}`);
-  bindingLines.forEach((bindingLine) => console.log(`  ${bindingLine}`));
+function drawKeybindings(bindings) {
+  writeLine("");
+  writeLine(`  ${colors.gray}${"─".repeat(Math.max(1, getWidth() - 4))}${colors.reset}`);
+  getKeybindingLines(bindings).forEach((bindingLine) => writeLine(`  ${bindingLine}`));
 }
 
 function renderChoice(choice, selected) {
@@ -96,48 +100,53 @@ function renderChoiceList({ section, choices, selectedIndex = 0, emptyMessage = 
   const count = choices.length ? (selectedIndex >= 0 ? `${selectedIndex + 1} / ${choices.length}` : `${choices.length} items`) : "0 items";
   const visibleTitle = truncateText(title, Math.max(1, width - getDisplayWidth(count) - 10));
   const topFill = "─".repeat(Math.max(1, width - getDisplayWidth(visibleTitle) - getDisplayWidth(count) - 7));
-  console.log(`${colors.gray}╭─ ${colors.brightCyan}\x1b[1m${visibleTitle}${colors.reset}${colors.gray} ${topFill} ${colors.brightYellow}${count}${colors.gray}─╮${colors.reset}`);
+  writeLine(`${colors.gray}╭─ ${colors.brightCyan}\x1b[1m${visibleTitle}${colors.reset}${colors.gray} ${topFill} ${colors.brightYellow}${count}${colors.gray}─╮${colors.reset}`);
 
   const extraRows = fillHeight ? Math.max(0, (process.stdout.rows || 24) - visibleChoices.length - 13 - reservedRows) : 0;
   const topPadding = Math.floor(extraRows / 2);
   const bottomPadding = extraRows - topPadding;
   const blankRow = `${colors.gray}│${colors.reset}${" ".repeat(width - 2)}${colors.gray}│${colors.reset}`;
-  for (let row = 0; row < topPadding; row += 1) console.log(blankRow);
+  for (let row = 0; row < topPadding; row += 1) writeLine(blankRow);
 
   if (!visibleChoices.length) {
     const visibleMessage = truncateText(emptyMessage, width - 4);
-    console.log(`${colors.gray}│${colors.reset} ${visibleMessage}${" ".repeat(Math.max(0, width - getDisplayWidth(visibleMessage) - 3))}${colors.gray}│${colors.reset}`);
+    writeLine(`${colors.gray}│${colors.reset} ${visibleMessage}${" ".repeat(Math.max(0, width - getDisplayWidth(visibleMessage) - 3))}${colors.gray}│${colors.reset}`);
   } else {
     visibleChoices.forEach((choice, index) => {
       const rendered = renderChoice(choice, firstIndex + index === selectedIndex);
       const innerWidth = width - 4;
       const content = getDisplayWidth(rendered) > innerWidth ? rendered : `${rendered}${" ".repeat(innerWidth - getDisplayWidth(rendered))}`;
-      console.log(`${colors.gray}│${colors.reset} ${content} ${colors.gray}│${colors.reset}`);
+      writeLine(`${colors.gray}│${colors.reset} ${content} ${colors.gray}│${colors.reset}`);
     });
   }
 
-  for (let row = 0; row < bottomPadding; row += 1) console.log(blankRow);
+  for (let row = 0; row < bottomPadding; row += 1) writeLine(blankRow);
 
-  console.log(`${colors.gray}╰${"─".repeat(width - 2)}╯${colors.reset}`);
+  writeLine(`${colors.gray}╰${"─".repeat(width - 2)}╯${colors.reset}`);
 }
 
-function renderMenu({ title, subtitle, section, choices, selectedIndex = 0, header, footer = DEFAULT_KEYBINDINGS, redraw = false }) {
-  if (redraw) {
-    process.stdout.write("\x1b[H");
-  } else {
-    clearScreen();
-  }
+function renderMenu({ title, subtitle, section, choices, selectedIndex = 0, header, footer = DEFAULT_KEYBINDINGS }) {
+  renderFrame(() => {
+    if (header) {
+      header();
+    } else {
+      drawHeader(title, subtitle, false);
+    }
 
-  if (header) {
-    header();
-  } else {
-    drawHeader(title, subtitle, false);
-  }
+    const rows = process.stdout.rows || 24;
+    const extraFooterRows = getKeybindingLines(footer).length - 1;
+    const compact = rows < 18;
 
-  renderChoiceList({ section, choices, selectedIndex });
-
-  drawKeybindings(footer);
-  if (redraw) process.stdout.write("\x1b[J");
+    renderChoiceList({
+      section,
+      choices,
+      selectedIndex,
+      reservedRows: extraFooterRows,
+      fillHeight: !compact,
+      maxVisibleChoices: Math.max(1, rows - (compact ? 7 : 13) - extraFooterRows),
+    });
+    drawKeybindings(footer);
+  });
 }
 
 function moveSelection(currentIndex, direction, itemCount) {
@@ -160,7 +169,7 @@ function isBackKey(key) {
   return key?.name === "escape" || key?.name === "q" || key?.name === "Q";
 }
 
-async function selectMenu({ title, subtitle, section, choices, selectedIndex = 0, footer = DEFAULT_KEYBINDINGS, onRender, redraw = true }) {
+async function selectMenu({ title, subtitle, section, choices, selectedIndex = 0, footer = DEFAULT_KEYBINDINGS, onRender }) {
   enableKeyboard();
 
   try {
@@ -175,7 +184,6 @@ async function selectMenu({ title, subtitle, section, choices, selectedIndex = 0
           choices,
           selectedIndex,
           footer,
-          redraw,
         });
       }
 
@@ -225,6 +233,7 @@ module.exports = {
   renderChoice,
   renderChoiceList,
   drawKeybindings,
+  getKeybindingLines,
   moveSelection,
   isBackKey,
   getDisplayWidth,

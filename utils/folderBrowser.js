@@ -1,3 +1,4 @@
+const { renderFrame, writeLine } = require("./terminalFrame");
 const fs = require("fs");
 const os = require("os");
 const path = require("path");
@@ -6,35 +7,40 @@ const { input } = require("@inquirer/prompts");
 const { drawHeader, drawSection, info } = require("./ui");
 const { colors } = require("./colors");
 const { enableKeyboard, disableKeyboard, waitForKey } = require("./keyboard");
-const { drawKeybindings, renderChoiceList, moveSelection, isBackKey } = require("./menu");
+const { drawKeybindings, getKeybindingLines, renderChoiceList, moveSelection, isBackKey } = require("./menu");
 const isProject = require("./projectDetector");
 
 function renderFolderList(currentPath, entries, choices, selectedIndex) {
   const location = path.relative(process.env.HOME || "", currentPath) || currentPath;
-  process.stdout.write("\x1b[H");
-  drawHeader("DEVTOOL / LOCATION", location, false);
-  const folderChoices = choices.slice(0, entries.length);
-  const actionChoices = choices.slice(entries.length);
+  renderFrame(() => {
+    drawHeader("DEVTOOL / LOCATION", location, false);
+    const folderChoices = choices.slice(0, entries.length);
+    const actionChoices = choices.slice(entries.length);
+    const footer = "↑↓ Move    Enter Open or choose    Q Cancel";
+    const rows = process.stdout.rows || 24;
+    const compact = rows < 18;
+    const headerRows = compact ? 2 : 8;
+    const reservedRows = headerRows + actionChoices.length + (compact ? 6 : 7) + getKeybindingLines(footer).length;
 
-  renderChoiceList({
-    section: `FOLDERS · ${entries.length}`,
-    choices: folderChoices,
-    selectedIndex: selectedIndex < entries.length ? selectedIndex : -1,
-    emptyMessage: "No folders here. Use the actions below to continue.",
-    fillHeight: false,
-    maxVisibleChoices: Math.max(1, (process.stdout.rows || 24) - 19),
+    renderChoiceList({
+      section: `FOLDERS · ${entries.length}`,
+      choices: folderChoices,
+      selectedIndex: selectedIndex < entries.length ? selectedIndex : -1,
+      emptyMessage: "No folders here. Use the actions below to continue.",
+      fillHeight: false,
+      maxVisibleChoices: Math.max(1, rows - reservedRows),
+    });
+
+    if (!compact) writeLine("");
+    renderChoiceList({
+      section: "ACTIONS",
+      choices: actionChoices,
+      selectedIndex: selectedIndex >= entries.length ? selectedIndex - entries.length : -1,
+      fillHeight: false,
+    });
+
+    drawKeybindings(footer);
   });
-
-  console.log("");
-  renderChoiceList({
-    section: "ACTIONS",
-    choices: actionChoices,
-    selectedIndex: selectedIndex >= entries.length ? selectedIndex - entries.length : -1,
-    fillHeight: false,
-  });
-
-  drawKeybindings("↑↓ Move    Enter Open or choose    Q Cancel");
-  process.stdout.write("\x1b[J");
 }
 
 async function chooseFolder(startPath) {
@@ -60,15 +66,16 @@ async function chooseFolder(startPath) {
           }),
         );
 
-      const choices = entries.map((entry) => ({
-        name: entry.name,
-        icon: isProject(path.join(currentPath, entry.name)) ? "📦" : "📁",
-        meta: isProject(path.join(currentPath, entry.name)) ? "Project" : "Folder",
-        value: {
-          type: "folder",
-          path: path.join(currentPath, entry.name),
-        },
-      }));
+      const choices = entries.map((entry) => {
+        const entryPath = path.join(currentPath, entry.name);
+        const project = isProject(entryPath);
+        return {
+          name: entry.name,
+          icon: project ? "📦" : "📁",
+          meta: project ? "Project" : "Folder",
+          value: { type: "folder", path: entryPath },
+        };
+      });
 
       choices.push({
         name: "Select this folder",
@@ -134,9 +141,9 @@ async function chooseFolder(startPath) {
             drawHeader("DEVTOOL / NEW FOLDER", "Choose a name for the folder");
             drawSection("LOCATION");
             info(currentPath);
-            console.log("");
+            writeLine("");
             drawSection("FOLDER NAME");
-            console.log("");
+            writeLine("");
             const folderName = (await input({ message: "Name:" })).trim();
             if (folderName && folderName !== "." && folderName !== ".." && !folderName.includes(path.sep)) {
               const newPath = path.join(currentPath, folderName);

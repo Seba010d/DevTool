@@ -1,8 +1,31 @@
-const readline = require("readline");
+const readline = require("node:readline");
 
-readline.emitKeypressEvents(process.stdin);
+readline.emitKeypressEvents(process.stdin, { escapeCodeTimeout: 40 });
 
 let rawModeEnabled = false;
+let resolveKey;
+const pendingKeys = [];
+
+function queueKey(key) {
+  if (resolveKey) {
+    const resolve = resolveKey;
+    resolveKey = undefined;
+    resolve(key);
+  } else {
+    pendingKeys.push(key);
+  }
+}
+
+function onKeypress(value, key) {
+  if (key.ctrl && key.name === "c") {
+    exitProcess(130);
+  }
+
+  queueKey({
+    name: key.name === "enter" ? "return" : key.name || value,
+    value: key.ctrl || key.meta ? undefined : value,
+  });
+}
 
 function enableKeyboard() {
   if (rawModeEnabled) return;
@@ -11,6 +34,7 @@ function enableKeyboard() {
     process.stdin.setRawMode(true);
   }
 
+  process.stdin.on("keypress", onKeypress);
   process.stdin.resume();
   process.stdout.write("\x1b[?25l");
 
@@ -19,6 +43,9 @@ function enableKeyboard() {
 
 function disableKeyboard() {
   if (!rawModeEnabled) return;
+
+  process.stdin.off("keypress", onKeypress);
+  pendingKeys.length = 0;
 
   if (process.stdin.isTTY) {
     process.stdin.setRawMode(false);
@@ -35,114 +62,15 @@ function clearScreen() {
 }
 
 function waitForKey() {
+  if (pendingKeys.length) return Promise.resolve(pendingKeys.shift());
+
   return new Promise((resolve) => {
-    let buffer = "";
-    let escapeTimer = null;
-
-    const cleanup = () => {
-      process.stdin.removeListener("data", onData);
-
-      if (escapeTimer) {
-        clearTimeout(escapeTimer);
-        escapeTimer = null;
-      }
-    };
-
-    const finish = (key) => {
-      cleanup();
-      resolve(key);
-    };
-
-    const parseBuffer = () => {
-      if (!buffer) return;
-
-      if (buffer === "\r" || buffer === "\n") {
-        finish({
-          name: "return",
-          value: "\r",
-        });
-        return;
-      }
-
-      if (buffer === "\x03") {
-        exitProcess(130);
-        return;
-      }
-
-      if (buffer === "\x1b[A") {
-        finish({
-          name: "up",
-          value: "up",
-        });
-        return;
-      }
-
-      if (buffer === "\x1b[B") {
-        finish({
-          name: "down",
-          value: "down",
-        });
-        return;
-      }
-
-      if (buffer === "\x1b[C") {
-        finish({
-          name: "right",
-          value: "right",
-        });
-        return;
-      }
-
-      if (buffer === "\x1b[D") {
-        finish({
-          name: "left",
-          value: "left",
-        });
-        return;
-      }
-
-      if (buffer === "\x1b") {
-        escapeTimer = setTimeout(() => {
-          finish({
-            name: "escape",
-            value: "escape",
-          });
-        }, 10);
-
-        return;
-      }
-
-      if (buffer.startsWith("\x1b")) {
-        finish({
-          name: "escape",
-          value: "escape",
-        });
-        return;
-      }
-
-      finish({
-        name: buffer,
-        value: buffer,
-      });
-    };
-
-    const onData = (data) => {
-      buffer += data.toString();
-      parseBuffer();
-    };
-
-    process.stdin.on("data", onData);
+    resolveKey = resolve;
   });
-}
-
-async function getKey() {
-  return waitForKey();
 }
 
 function exitProcess(code = 0) {
   disableKeyboard();
-  process.stdout.write("\x1b[?25h");
-  process.stdin.pause();
   process.exit(code);
 }
 
@@ -151,6 +79,5 @@ module.exports = {
   disableKeyboard,
   clearScreen,
   waitForKey,
-  getKey,
   exitProcess,
 };
