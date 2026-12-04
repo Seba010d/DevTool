@@ -5,14 +5,11 @@ const { execFile, spawn } = require("child_process");
 
 const chooseFolder = require("./folderBrowser");
 const runProject = require("./projectRunner");
+const openTerminal = require("./openTerminal");
 const { loadConfig } = require("./config");
 const { drawHeader, drawSection, success, error } = require("./ui");
 const { enableKeyboard, disableKeyboard, clearScreen, waitForKey } = require("./keyboard");
 const { drawKeybindings, renderMenu, moveSelection, isBackKey } = require("./menu");
-
-function escapeAppleScriptString(value) {
-  return String(value).replace(/\\/g, "\\\\").replace(/\"/g, "\\\"");
-}
 
 function runCommand(file, args) {
   return new Promise((resolve) => {
@@ -47,14 +44,9 @@ async function openMenu(projectPath) {
       value: "finder",
     },
     {
-      name: "Ghostty",
-      icon: "⌨️",
-      value: "terminal",
-    },
-    {
       name: "Terminal",
       icon: "⌨",
-      value: "apple-terminal",
+      value: "terminal",
     },
   ];
 
@@ -117,49 +109,12 @@ async function openMenu(projectPath) {
       }
 
       if (choice === "terminal") {
-        const child = spawn(
-          "osascript",
-          [
-            "-e",
-            `tell application "Ghostty"
-              activate
-              set cfg to new surface configuration
-              set initial working directory of cfg to "${escapeAppleScriptString(projectPath)}"
-              new window with configuration cfg
-            end tell`,
-          ],
-          {
-            detached: true,
-            stdio: "ignore",
-          },
-        );
-
-        const launchResult = await new Promise((resolve) => {
-          child.once("error", (errorObject) => resolve({ error: errorObject }));
-          child.once("close", (code) => resolve({ code }));
-        });
-        if (launchResult.error) error(`Could not open Ghostty: ${launchResult.error.message}`);
-        else if (launchResult.code === 0) success("Opened project in Ghostty.");
-        else error(`Could not open Ghostty (osascript exited with code ${launchResult.code}).`);
-
-        await input({
-          message: "Press Enter to continue",
-        });
-      }
-
-      if (choice === "apple-terminal") {
-        const escapedPath = escapeAppleScriptString(projectPath);
-        const child = spawn("osascript", ["-e", `tell application "Terminal"
-          activate
-          do script "cd " & quoted form of "${escapedPath}"
-        end tell`], { stdio: "ignore" });
-        const launchResult = await new Promise((resolve) => {
-          child.once("error", (errorObject) => resolve({ error: errorObject }));
-          child.once("close", (code) => resolve({ code }));
-        });
-        if (launchResult.error) error(`Could not open Terminal: ${launchResult.error.message}`);
-        else if (launchResult.code === 0) success("Opened project in Terminal.");
-        else error(`Could not open Terminal (osascript exited with code ${launchResult.code}).`);
+        try {
+          await openTerminal(projectPath);
+          success("Opened project in Terminal.");
+        } catch (errorObject) {
+          error(`Could not open Terminal: ${errorObject.message}`);
+        }
 
         await input({ message: "Press Enter to continue" });
       }

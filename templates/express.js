@@ -14,7 +14,7 @@ function createExpressProject(projectPath) {
       start: "node server.js",
     },
     dependencies: {
-      express: "^5.1.0",
+      express: "^5.3.0",
     },
   };
 

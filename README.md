@@ -8,10 +8,10 @@ DevTool gives you one interactive place to browse your local development folders
 
 - **Browse projects** — navigate folders and select projects from an interactive terminal menu.
 - **Search projects** — press `/` in the project browser to search by project name or type.
-- **Open projects** — open a selected project in Visual Studio Code, Ghostty, macOS Terminal, or Finder.
+- **Open projects** — open a selected project in Visual Studio Code, macOS Terminal, or Finder.
 - **Create projects** — generate a project from one of the included templates.
 - **Import projects** — register an existing folder, with a warning if a matching project is already registered.
-- **Manage projects** — view project information, rename, move, run, install dependencies, or delete a project.
+- **Manage projects** — view project information, rename, move, run in macOS Terminal, install dependencies, or delete a project.
 - **Configure locations** — choose your main projects directory and the location used when creating projects.
 - **Manage settings** — choose project locations, change the color theme, or reset DevTool's settings.
 - **Responsive terminal UI** — menus adapt to terminal width and height, with project breadcrumbs, separate folder and action groups, item counts, selected-project details, colored templates, and consistent success and error messages.
@@ -19,7 +19,7 @@ DevTool gives you one interactive place to browse your local development folders
 ## Requirements
 
 - macOS
-- [Node.js](https://nodejs.org/) and npm
+- [Node.js](https://nodejs.org/) 20.17 or newer in the 20.x series, 22.13 or newer in the 22.x series, or 23.5 and newer, and npm
 - [Visual Studio Code](https://code.visualstudio.com/) for the VS Code open action
 
 ## Installation
@@ -84,6 +84,7 @@ Open **Settings** to:
 
 - Change the main projects directory.
 - Choose the last-used project creation location.
+- Change the color theme.
 - Reset DevTool's settings.
 
 Settings are saved to:

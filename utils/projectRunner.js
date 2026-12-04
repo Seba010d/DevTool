@@ -1,6 +1,6 @@
 const fs = require("fs");
 const path = require("path");
-const { exec } = require("child_process");
+const openTerminal = require("./openTerminal");
 const { success, error } = require("./ui");
 
 async function runProject(projectPath) {
@@ -30,37 +30,21 @@ async function runProject(projectPath) {
     }
   }
 
-  const runCommand = devtoolConfig.run || (packageJson.scripts?.start ? "npm start" : null);
+  const runCommand = devtoolConfig?.run || (packageJson?.scripts?.start ? "npm start" : null);
 
-  if (!runCommand) {
+  if (typeof runCommand !== "string" || !runCommand.trim()) {
     error("No run command found.");
     return;
   }
 
-  const projectName = packageJson.name || path.basename(projectPath);
+  const projectName = packageJson?.name || path.basename(projectPath);
 
-  const escapedPath = projectPath.replace(/\\/g, "\\\\").replace(/"/g, '\\"');
-
-  const escapedCommand = runCommand.replace(/\\/g, "\\\\").replace(/"/g, '\\"');
-
-  const command = `osascript -e 'tell application "Ghostty"
-    activate
-    set cfg to new surface configuration
-    set initial working directory of cfg to "${escapedPath}"
-    set command of cfg to "/bin/zsh -lc '\\''if command -v brew >/dev/null 2>&1; then eval \\\\"$(brew shellenv)\\\\"; fi; ${escapedCommand}'\\''"
-    new window with configuration cfg
-  end tell'`;
-
-  await new Promise((resolve) => {
-    exec(command, (errorObject) => {
-      if (errorObject) {
-        error(`Could not start ${projectName}: ${errorObject.message}`);
-      } else {
-        success(`Started ${projectName}.`);
-      }
-      resolve();
-    });
-  });
+  try {
+    await openTerminal(projectPath, runCommand);
+    success(`Started ${projectName}.`);
+  } catch (errorObject) {
+    error(`Could not start ${projectName}: ${errorObject.message}`);
+  }
 }
 
 module.exports = runProject;

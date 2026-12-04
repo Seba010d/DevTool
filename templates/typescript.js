@@ -9,7 +9,7 @@ module.exports = function createTypeScriptProject(projectPath) {
     version: "1.0.0",
     private: true,
     scripts: { start: "tsx src/index.ts", typecheck: "tsc --noEmit" },
-    devDependencies: { tsx: "^4.19.0", typescript: "^5.7.0" },
+    devDependencies: { tsx: "^4.23.15", typescript: "^7.0.2" },
   }, null, 2) + "\n");
   fs.writeFileSync(path.join(projectPath, "tsconfig.json"), JSON.stringify({
     compilerOptions: { target: "ES2022", module: "NodeNext", moduleResolution: "NodeNext", strict: true, skipLibCheck: true },
