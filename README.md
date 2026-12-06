@@ -70,11 +70,19 @@ Available templates:
 | Web | `index.html`, `index.js`, `Assets/Css/style.css` |
 | Web + SCSS | Web files, `scss/style.scss`, Sass build/watch scripts |
 | JavaScript App | HTML and separate CSS/JS asset files |
-| Boilerplate | HTML, compiled CSS, SCSS, reset styles, and JS utility module |
+| Boilerplate | HTML, compiled CSS, SCSS reset, JavaScript storage helpers, and npm build/watch scripts |
+
+The **Boilerplate** template bundles a snapshot of [Seba010d/Boilerplate](https://github.com/Seba010d/Boilerplate) and works offline. Run `npm ci` in the generated project to install Sass.
 
 DevTool creates a `.devtool.json` file in generated projects to store project metadata.
 
 Choose **Import existing project** from the main menu to register a folder in the projects browser. DevTool infers a basic project type from its files and `package.json` and stores that information in `.devtool.json`.
+
+## Run and preview projects
+
+Open a project and choose **Run** to see its npm scripts, such as **Build** or **Watch** for Boilerplate. You can also install dependencies from this menu.
+
+For projects with an `index.html` file, **Preview in browser** opens a local server in macOS Terminal and launches your default browser. Press Ctrl+C in that Terminal window to stop the server.
 
 ## Project locations and settings
 

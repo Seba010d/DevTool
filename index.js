@@ -20,6 +20,7 @@ const createWebProject = require("./templates/web");
 const createJavaScriptProject = require("./templates/javascript");
 const createBoilerplateProject = require("./templates/boilerplate");
 const createTypeScriptProject = require("./templates/typescript");
+const stageProject = require("./utils/stageProject");
 const scanProjects = require("./utils/projectScanner");
 
 function readJsonFile(filePath) {
@@ -205,42 +206,16 @@ async function createProject() {
 
   const template = templateResult.value;
 
-  config.lastProjectLocation = projectLocation;
-  saveConfig(config);
-
-  fs.mkdirSync(projectPath);
-
-  if (template === "empty") {
-    createEmptyProject(projectPath);
-  }
-
-  if (template === "node") {
-    createNodeProject(projectPath);
-  }
-
-  if (template === "typescript") {
-    createTypeScriptProject(projectPath);
-  }
-
-  if (template === "express") {
-    createExpressProject(projectPath);
-  }
-
-  if (template === "web") {
-    createWebProject(projectPath, false);
-  }
-
-  if (template === "web-scss") {
-    createWebProject(projectPath, true);
-  }
-
-  if (template === "javascript") {
-    createJavaScriptProject(projectPath);
-  }
-
-  if (template === "boilerplate") {
-    createBoilerplateProject(projectPath);
-  }
+  const generators = {
+    empty: createEmptyProject,
+    node: createNodeProject,
+    typescript: createTypeScriptProject,
+    express: createExpressProject,
+    web: (folder) => createWebProject(folder, false),
+    "web-scss": (folder) => createWebProject(folder, true),
+    javascript: createJavaScriptProject,
+    boilerplate: createBoilerplateProject,
+  };
 
   const projectTypes = {
     empty: "empty",
@@ -273,7 +248,25 @@ async function createProject() {
     run: runCommands[template],
   };
 
-  fs.writeFileSync(path.join(projectPath, ".devtool.json"), JSON.stringify(devtoolConfig, null, 2) + "\n");
+  try {
+    stageProject(projectPath, (folder) => {
+      generators[template](folder);
+      fs.writeFileSync(path.join(folder, ".devtool.json"), JSON.stringify(devtoolConfig, null, 2) + "\n");
+    });
+  } catch (errorObject) {
+    drawHeader("DEVTOOL", "Project creation failed");
+    error(errorObject.message);
+    enableKeyboard();
+    try {
+      await waitForKey();
+    } finally {
+      disableKeyboard();
+    }
+    return;
+  }
+
+  config.lastProjectLocation = projectLocation;
+  saveConfig(config);
 
   console.clear();
 

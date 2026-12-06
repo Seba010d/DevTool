@@ -4,7 +4,7 @@ const { input } = require("@inquirer/prompts");
 const { execFile, spawn } = require("child_process");
 
 const chooseFolder = require("./folderBrowser");
-const runProject = require("./projectRunner");
+const { getRunChoices, runProject } = require("./projectRunner");
 const openTerminal = require("./openTerminal");
 const { loadConfig } = require("./config");
 const { drawHeader, drawSection, success, error } = require("./ui");
@@ -129,13 +129,11 @@ async function openMenu(projectPath) {
 async function runMenu(projectPath) {
   const hasPackage = fs.existsSync(path.join(projectPath, "package.json"));
 
-  const choices = [
-    {
-      name: "Run project",
-      icon: "▶",
-      value: "run",
-    },
-  ];
+  const choices = getRunChoices(projectPath, getProjectConfig(projectPath));
+
+  if (!choices.length && !hasPackage) {
+    choices.push({ name: "No run actions available", icon: "ℹ" });
+  }
 
   if (hasPackage) {
     choices.push({
@@ -179,19 +177,22 @@ async function runMenu(projectPath) {
         continue;
       }
 
-      const choice = choices[selectedIndex].value;
+      const choice = choices[selectedIndex];
+
+      if (!choice.command && !choice.error && choice.value !== "install") continue;
 
       disableKeyboard();
 
-      if (choice === "run") {
-        await runProject(projectPath);
+      if (choice.command || choice.error) {
+        if (choice.error) error(`Could not read package.json: ${choice.error}`);
+        else await runProject(projectPath, choice.command);
 
         await input({
           message: "Press Enter to continue",
         });
       }
 
-      if (choice === "install") {
+      if (choice.value === "install") {
         clearScreen();
 
         drawHeader("DEVTOOL / INSTALL", path.basename(projectPath));
