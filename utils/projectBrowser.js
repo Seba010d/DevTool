@@ -109,6 +109,9 @@ function getProjectDetailFields(entry) {
   ];
 }
 
+const detailFields = 5;
+const detailRows = detailFields + 3;
+
 function renderProjectDetails(entry, currentPath) {
   writeLine("");
   if (!entry) {
@@ -116,11 +119,11 @@ function renderProjectDetails(entry, currentPath) {
       ["Status", "No projects or folders here yet"],
       ["Next", "Create a project from the main menu"],
       ["Location", currentPath],
-    ], 5);
+    ], detailFields);
     return;
   }
 
-  drawInfoPanel(entry.type === "project" ? "SELECTED PROJECT" : "SELECTED FOLDER", getProjectDetailFields(entry), 5);
+  drawInfoPanel(entry.type === "project" ? "SELECTED PROJECT" : "SELECTED FOLDER", getProjectDetailFields(entry), detailFields);
 }
 
 function renderBreadcrumb(startPath, currentPath) {
@@ -131,22 +134,20 @@ function renderBreadcrumb(startPath, currentPath) {
 
 function renderProjectList(startPath, currentPath, entries, selectedIndex) {
   renderFrame(() => {
-    drawHeader("DEVTOOL", `Projects · ${path.relative(process.env.HOME || "", currentPath) || currentPath}`, false);
+    drawHeader("DEVTOOL", "Projects", false);
     renderBreadcrumb(startPath, currentPath);
     const projectCount = entries.filter((entry) => entry.type === "project").length;
     const folderCount = entries.length - projectCount;
     const footer = "↑↓ Move    Enter Open    / Search    Q Back";
     const rows = process.stdout.rows || 24;
     const compact = rows < 24;
-    const extraFooterRows = getKeybindingLines(footer).length - 1;
+    const footerRows = 1 + getKeybindingLines(footer).length;
     renderChoiceList({
       section: `PROJECTS · ${projectCount} PROJECTS · ${folderCount} FOLDERS`,
       choices: entries.map((entry) => ({ name: entry.name, icon: entry.icon, meta: entry.projectType || (entry.type === "folder" ? "Folder" : "Project"), value: entry.path })),
       selectedIndex,
       emptyMessage: "Nothing here yet. Create a project from the main menu.",
-      reservedRows: 11 + extraFooterRows,
-      fillHeight: !compact,
-      maxVisibleChoices: Math.max(1, rows - (rows < 18 ? 8 : compact ? 14 : 22) - extraFooterRows),
+      maxVisibleChoices: Math.max(1, rows - 6 - footerRows - (compact ? 0 : detailRows)),
     });
     if (!compact) renderProjectDetails(entries[selectedIndex], currentPath);
 
@@ -217,15 +218,13 @@ async function searchProjects(startPath) {
       const footer = "↑↓ Move    Enter Open    Q Back";
       const rows = process.stdout.rows || 24;
       const compact = rows < 24;
-      const extraFooterRows = getKeybindingLines(footer).length - 1;
-      drawHeader("DEVTOOL", `Search · ${entries.length} result${entries.length === 1 ? "" : "s"}`, false);
+      const footerRows = 1 + getKeybindingLines(footer).length;
+      drawHeader("DEVTOOL", "Search", false);
       renderChoiceList({
         section: `RESULTS · "${query}"`,
         choices: entries.map((entry) => ({ name: entry.name, icon: entry.icon, meta: entry.projectType || "Project", value: entry.path })),
         selectedIndex,
-        reservedRows: 11 + extraFooterRows,
-        fillHeight: !compact,
-        maxVisibleChoices: Math.max(1, rows - (rows < 18 ? 7 : compact ? 13 : 22) - extraFooterRows),
+        maxVisibleChoices: Math.max(1, rows - 5 - footerRows - (compact ? 0 : detailRows)),
       });
       if (!compact) renderProjectDetails(entries[selectedIndex], startPath);
 

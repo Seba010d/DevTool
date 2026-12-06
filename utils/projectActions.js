@@ -45,7 +45,7 @@ async function openMenu(projectPath) {
     },
     {
       name: "Terminal",
-      icon: "⌨",
+      icon: "⌨️",
       value: "terminal",
     },
   ];
@@ -132,7 +132,7 @@ async function runMenu(projectPath) {
   const choices = getRunChoices(projectPath, getProjectConfig(projectPath));
 
   if (!choices.length && !hasPackage) {
-    choices.push({ name: "No run actions available", icon: "ℹ" });
+    choices.push({ name: "No run actions available", icon: "ℹ️" });
   }
 
   if (hasPackage) {
@@ -423,22 +423,22 @@ async function manageMenu(projectPath) {
   const choices = [
     {
       name: "Project information",
-      icon: "ℹ",
+      icon: "ℹ️",
       value: "info",
     },
     {
       name: "Rename project",
-      icon: "✏",
+      icon: "✏️",
       value: "rename",
     },
     {
       name: "Move project",
-      icon: "📦",
+      icon: "🔧",
       value: "move",
     },
     {
       name: "Delete project",
-      icon: "🗑",
+      icon: "🗑️",
       value: "delete",
     },
   ];
@@ -519,7 +519,7 @@ async function projectActions(projectPath) {
     },
     {
       name: "Run",
-      icon: "▶",
+      icon: "🚀",
       value: "run",
     },
     {

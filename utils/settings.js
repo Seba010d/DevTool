@@ -38,7 +38,7 @@ async function openSettings() {
     },
     {
       name: "Reset settings",
-      icon: "↩",
+      icon: "🔄",
       value: "reset",
     },
   ];
@@ -164,7 +164,7 @@ async function openSettings() {
           section: "CHOOSE A THEME",
           choices: Object.entries(themes).map(([value, theme]) => ({
             name: theme.name,
-            icon: value === "ocean" ? "🌊" : value === "forest" ? "🌲" : value === "sunset" ? "🌅" : "◐",
+            icon: value === "ocean" ? "🌊" : value === "forest" ? "🌲" : value === "sunset" ? "🌅" : "🌗",
             meta: value === config.theme ? "Current" : "",
             value,
           })),
@@ -192,8 +192,8 @@ async function openSettings() {
           subtitle: "Reset settings",
           section: "RESET SETTINGS",
           choices: [
-            { name: "Cancel", icon: "←", value: false },
-            { name: "Reset settings", icon: "↩", value: true },
+            { name: "Cancel", icon: "⬅️", value: false },
+            { name: "Reset settings", icon: "🔄", value: true },
           ],
         });
 

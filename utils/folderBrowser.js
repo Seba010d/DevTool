@@ -19,15 +19,13 @@ function renderFolderList(currentPath, entries, choices, selectedIndex) {
     const footer = "↑↓ Move    Enter Open or choose    Q Cancel";
     const rows = process.stdout.rows || 24;
     const compact = rows < 18;
-    const headerRows = compact ? 2 : 8;
-    const reservedRows = headerRows + actionChoices.length + (compact ? 6 : 7) + getKeybindingLines(footer).length;
+    const reservedRows = 8 + actionChoices.length + (compact ? 0 : 1) + getKeybindingLines(footer).length;
 
     renderChoiceList({
-      section: `FOLDERS · ${entries.length}`,
+      section: "FOLDERS",
       choices: folderChoices,
       selectedIndex: selectedIndex < entries.length ? selectedIndex : -1,
       emptyMessage: "No folders here. Use the actions below to continue.",
-      fillHeight: false,
       maxVisibleChoices: Math.max(1, rows - reservedRows),
     });
 
@@ -36,7 +34,6 @@ function renderFolderList(currentPath, entries, choices, selectedIndex) {
       section: "ACTIONS",
       choices: actionChoices,
       selectedIndex: selectedIndex >= entries.length ? selectedIndex - entries.length : -1,
-      fillHeight: false,
     });
 
     drawKeybindings(footer);
@@ -79,7 +76,7 @@ async function chooseFolder(startPath) {
 
       choices.push({
         name: "Select this folder",
-        icon: "✔",
+        icon: "✅",
         iconColor: colors.brightGreen,
         value: {
           type: "select",
@@ -89,7 +86,7 @@ async function chooseFolder(startPath) {
 
       choices.push({
         name: "Create a new folder here",
-        icon: "＋",
+        icon: "➕",
         iconColor: colors.brightYellow,
         value: { type: "create", path: currentPath },
       });
@@ -97,7 +94,7 @@ async function chooseFolder(startPath) {
       if (currentPath !== path.parse(currentPath).root) {
         choices.push({
           name: "Parent folder",
-          icon: "↰",
+          icon: "🔼",
           iconColor: colors.brightPurple,
           value: {
             type: "parent",

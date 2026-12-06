@@ -145,7 +145,7 @@ async function createProject() {
   const templateChoices = [
       {
         name: "Empty project",
-        icon: "📦",
+        icon: "📁",
         iconColor: colors.gray,
         value: "empty",
       },
@@ -328,8 +328,8 @@ async function importExistingProject() {
       subtitle: "Possible duplicate project",
       section: "IMPORT THIS FOLDER ANYWAY?",
       choices: [
-        { name: "Cancel import", icon: "←", value: "cancel" },
-        { name: "Import anyway", icon: "＋", value: "import" },
+        { name: "Cancel import", icon: "⬅️", value: "cancel" },
+        { name: "Import anyway", icon: "➕", value: "import" },
       ],
     });
     if (decision.action === "back" || decision.value !== "import") return;
@@ -388,6 +388,7 @@ async function main() {
       title: "DEVTOOL",
       subtitle: "Project Launcher",
       section: "QUICK ACTIONS",
+      footer: "↑↓ Navigate    Enter Select    Ctrl+C Quit",
       choices: [
         {
           name: "Projects",
@@ -396,7 +397,7 @@ async function main() {
         },
         {
           name: "Create project",
-          icon: "＋",
+          icon: "➕",
           value: "create",
         },
         {
@@ -406,12 +407,12 @@ async function main() {
         },
         {
           name: "Settings",
-          icon: "⚙",
+          icon: "🔧",
           value: "settings",
         },
         {
           name: "Quit",
-          icon: "✕",
+          icon: "❌",
           value: "exit",
         },
       ],

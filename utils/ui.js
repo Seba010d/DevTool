@@ -12,8 +12,15 @@ function stripAnsi(value) {
 function getDisplayWidth(value) {
   let width = 0;
 
-  for (const char of stripAnsi(value)) {
+  // An emoji presentation selector makes the preceding glyph occupy two cells.
+  const text = stripAnsi(value).replace(/[^\uFE0F]\uFE0F/gu, "📦");
+  for (const char of text) {
     const code = char.codePointAt(0);
+    if (code === 0xfe0f) continue;
+    if (/\p{Emoji_Presentation}/u.test(char)) {
+      width += 2;
+      continue;
+    }
     width += (code >= 0x1100 && code <= 0x115f) || (code >= 0x2329 && code <= 0x232a) || (code >= 0x2e80 && code <= 0xa4cf) || (code >= 0xac00 && code <= 0xd7a3) || (code >= 0xf900 && code <= 0xfaff) || (code >= 0xfe10 && code <= 0xfe6f) || (code >= 0xff00 && code <= 0xff60) || (code >= 0x1f300 && code <= 0x1faff) ? 2 : 1;
   }
 
@@ -41,37 +48,22 @@ function truncateText(value, width) {
 }
 
 function drawHeader(title, subtitle = "", clear = true) {
-  const width = getWidth();
-  const insideWidth = width - 4;
-  const pageTitle = title.replace(/^DEVTOOL\s*\/?\s*/i, "") || subtitle || "Project launcher";
+  const width = getWidth() - 3;
+  const page = title.replace(/^DEVTOOL\s*\/?\s*/i, "");
+  const heading = page || subtitle || "Project Launcher";
+  const brand = `${colors.brightCyan}\x1b[1;7m DEVTOOL ${colors.reset}`;
+  const detail = page && subtitle && page.toLowerCase() !== subtitle.toLowerCase() ? subtitle : "";
   if (clear) console.clear();
-  if (process.stdout.rows && process.stdout.rows < 18) {
-    writeLine(`${colors.brightCyan}${truncateText(`DEVTOOL · ${pageTitle}`, width - 1)}${colors.reset}`);
-    writeLine(pageTitle === subtitle ? "" : truncateText(subtitle, width - 1));
-    return;
+
+  if (width >= 40) {
+    writeLine(`  ${brand}  \x1b[1m${truncateText(heading, width - 11)}${colors.reset}`);
+    writeLine(detail ? `  ${colors.gray}${truncateText(detail, width)}${colors.reset}` : "");
+    writeLine("");
+  } else {
+    writeLine(`  ${brand}`);
+    writeLine(`  \x1b[1m${truncateText(heading, width)}${colors.reset}`);
+    writeLine(detail ? `  ${colors.gray}${truncateText(detail, width)}${colors.reset}` : "");
   }
-
-  const top = `${colors.gray}╭${"─".repeat(width - 2)}╮${colors.reset}`;
-  const bottom = `${colors.gray}╰${"─".repeat(width - 2)}╯${colors.reset}`;
-  const divider = `${colors.gray}├${"─".repeat(width - 2)}┤${colors.reset}`;
-  const brand = `◈  ${colors.brightCyan}\x1b[1mDEVTOOL${colors.reset}`;
-  const brandTag = width >= 60 ? `${colors.gray}PROJECT WORKSPACE${colors.reset}` : "";
-  const brandGap = Math.max(1, insideWidth - getDisplayWidth(brand) - getDisplayWidth(brandTag));
-  const brandLine = `${colors.gray}│${colors.reset} ${brand}${" ".repeat(brandGap)}${brandTag} ${colors.gray}│${colors.reset}`;
-  const pageLine = `${colors.gray}│${colors.reset} ${padText(`${colors.brightWhite || colors.white}\x1b[1m${truncateText(pageTitle.toUpperCase(), insideWidth)}${colors.reset}`, insideWidth)} ${colors.gray}│${colors.reset}`;
-
-  writeLine("");
-  writeLine(top);
-  writeLine(brandLine);
-  writeLine(divider);
-  writeLine(pageLine);
-
-  if (subtitle && pageTitle.toLowerCase() !== subtitle.toLowerCase()) {
-    writeLine(`${colors.gray}│${colors.reset} ${padText(`${colors.gray}${truncateText(subtitle, insideWidth)}${colors.reset}`, insideWidth)} ${colors.gray}│${colors.reset}`);
-  }
-
-  writeLine(bottom);
-  writeLine("");
 }
 
 function drawProjectRow({ selected = false, icon = "📁", name, meta = "" }) {

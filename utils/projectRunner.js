@@ -11,7 +11,7 @@ function getRunChoices(projectPath, projectConfig) {
   const choices = [];
   const configuredCommand = projectConfig?.run;
   if (typeof configuredCommand === "string" && configuredCommand.trim()) {
-    choices.push({ name: "Run project", icon: "▶", command: configuredCommand });
+    choices.push({ name: "Run project", icon: "🚀", command: configuredCommand });
   }
 
   try {
@@ -24,13 +24,13 @@ function getRunChoices(projectPath, projectConfig) {
         choice.command === "npm run " + name || (name === "start" && choice.command === "npm start")
       );
       const label = { build: "Build", watch: "Watch", dev: "Development", start: "Start" };
-      const choice = { name: Object.hasOwn(label, name) ? label[name] : "npm run " + name, icon: "▶", command };
+      const choice = { name: Object.hasOwn(label, name) ? label[name] : "npm run " + name, icon: "🚀", command };
       if (existing) Object.assign(existing, choice);
       else choices.push(choice);
     }
   } catch (errorObject) {
     if (errorObject.code !== "ENOENT") {
-      choices.push({ name: "npm scripts unavailable", icon: "⚠", error: errorObject.message });
+      choices.push({ name: "npm scripts unavailable", icon: "⚠️", error: errorObject.message });
     }
   }
 
