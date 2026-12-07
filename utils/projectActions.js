@@ -5,6 +5,7 @@ const { execFile, spawn } = require("child_process");
 
 const chooseFolder = require("./folderBrowser");
 const { getRunChoices, runProject } = require("./projectRunner");
+const publishProject = require("./publishProject");
 const openTerminal = require("./openTerminal");
 const { loadConfig } = require("./config");
 const { drawHeader, drawSection, success, error } = require("./ui");
@@ -528,6 +529,11 @@ async function projectActions(projectPath) {
       value: "run",
     },
     {
+      name: "Publish on GitHub",
+      icon: "🌐",
+      value: "publish",
+    },
+    {
       name: "Manage",
       icon: "🔧",
       value: "manage",
@@ -577,6 +583,12 @@ async function projectActions(projectPath) {
 
       if (choice === "run") {
         await runMenu(projectPath);
+        enableKeyboard();
+      }
+
+      if (choice === "publish") {
+        disableKeyboard();
+        await publishProject(projectPath, getProjectConfig(projectPath));
         enableKeyboard();
       }
 

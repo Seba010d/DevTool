@@ -21,6 +21,7 @@ DevTool gives you one interactive place to browse your local development folders
 - macOS
 - [Node.js](https://nodejs.org/) 20.17 or newer in the 20.x series, 22.13 or newer in the 22.x series, or 23.5 and newer, and npm
 - [Visual Studio Code](https://code.visualstudio.com/) for the VS Code open action
+- Git and an authenticated [GitHub CLI](https://cli.github.com/) for publishing projects. Run `gh auth login` to connect your account.
 
 ## Installation
 
@@ -52,6 +53,12 @@ node index.js create
 - `node index.js` or `npm start` opens the main menu.
 - `node index.js create` starts the project creation flow.
 - `node index.js --help` displays the available commands.
+
+## Publish a project on GitHub
+
+Open **Projects**, select a project, and choose **Publish on GitHub**. DevTool uses the project name for the repository and defaults to private. You can choose public and edit the suggested description.
+
+DevTool preserves existing README, license, and `.gitignore` files. For missing files it offers an editable README draft, asks for the copyright holder for the MIT license, and proposes a project-specific `.gitignore`. Review the file list before confirming. DevTool commits local changes, pushes the current branch and its history, and displays the repository link.
 
 ## Create a project
 
