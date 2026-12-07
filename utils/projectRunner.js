@@ -10,9 +10,21 @@ function shellQuote(value) {
 
 function getRunChoices(projectPath, projectConfig) {
   const choices = [];
+  const actions = Array.isArray(projectConfig?.actions) ? projectConfig.actions : [];
+  for (const action of actions) {
+    if (typeof action?.name !== "string" || typeof action.command !== "string") continue;
+    const name = action.name.trim();
+    const command = action.command.trim();
+    const meta = typeof action.description === "string" ? action.description.trim() : "";
+    if (name && command) choices.push({ name, icon: "🚀", command, meta });
+  }
+
+  let legacyChoice;
   const configuredCommand = projectConfig?.run;
-  if (typeof configuredCommand === "string" && configuredCommand.trim()) {
-    choices.push({ name: "Run project", icon: "🚀", command: configuredCommand });
+  if (typeof configuredCommand === "string" && configuredCommand.trim() &&
+      !choices.some(({ command }) => command === configuredCommand.trim())) {
+    legacyChoice = { name: "Run project", icon: "🚀", command: configuredCommand };
+    choices.push(legacyChoice);
   }
 
   try {
@@ -21,11 +33,13 @@ function getRunChoices(projectPath, projectConfig) {
       if (typeof script !== "string" || !script.trim()) continue;
 
       const command = "npm run -- " + shellQuote(name);
-      const existing = choices.find((choice) => choice.command === "npm run " + name || (name === "start" && choice.command === "npm start"));
+      const existing = choices.find((choice) => choice.command === command
+        || choice.command === "npm run " + name
+        || (name === "start" && choice.command === "npm start"));
       const label = { build: "Build", watch: "Watch", dev: "Development", start: "Start" };
       const choice = { name: Object.hasOwn(label, name) ? label[name] : "npm run " + name, icon: "🚀", command };
-      if (existing) Object.assign(existing, choice);
-      else choices.push(choice);
+      if (existing && existing === legacyChoice) Object.assign(existing, choice);
+      else if (!existing) choices.push(choice);
     }
   } catch (errorObject) {
     if (errorObject.code !== "ENOENT") {

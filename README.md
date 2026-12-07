@@ -81,7 +81,9 @@ Available templates:
 
 The **Boilerplate** template bundles a snapshot of [Seba010d/Boilerplate](https://github.com/Seba010d/Boilerplate) and works offline. Run `npm start` in the generated project to serve it at `http://localhost:3000`. To build or watch SCSS, first run `npm ci` to install Sass.
 
-DevTool creates a `.devtool.json` file in generated projects to store project metadata.
+DevTool creates a `.devtool.json` file in generated projects to store project metadata. You can also add a `description` and a list of `tags` for the project details. Press `/` in the project browser to search by name, type, description, or tag. Add an `actions` list with `name`, `command`, and an optional `description` for **Run**, and a `links` list with `name` and HTTP or HTTPS `url` entries for **Open**.
+
+Every template includes a description and tags. Templates with npm scripts also include named actions, and Express and Boilerplate include links for their local servers. For static sites, DevTool adds its built-in preview to **Run** automatically. **Run** shows **Start development server**, **Build CSS**, and **Watch SCSS**. Once the server is running, choose **Open → Open local development site** to visit it.
 
 Choose **Import existing project** from the main menu to register a folder in the projects browser. DevTool infers a basic project type from its files and `package.json` and stores that information in `.devtool.json`.
 

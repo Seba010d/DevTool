@@ -13,6 +13,7 @@ const { selectMenu } = require("./utils/menu");
 const { enableKeyboard, disableKeyboard, waitForKey, isBackKey, exitProcess } = require("./utils/keyboard");
 const { colors } = require("./utils/colors");
 
+const templateMetadata = require("./templates/metadata");
 const createEmptyProject = require("./templates/empty");
 const createNodeProject = require("./templates/node");
 const createExpressProject = require("./templates/express");
@@ -176,35 +177,15 @@ async function createProject() {
     boilerplate: createBoilerplateProject,
   };
 
-  const projectTypes = {
-    empty: "empty",
-    node: "node",
-    typescript: "node",
-    express: "node",
-    web: "web",
-    "web-scss": "web",
-    javascript: "javascript",
-    boilerplate: "boilerplate",
-  };
-
-  const runCommands = {
-    empty: null,
-    node: "npm start",
-    typescript: "npm start",
-    express: "npm start",
-    web: null,
-    "web-scss": "npm run build",
-    javascript: null,
-    boilerplate: null,
-  };
-
   const devtoolConfig = {
     name: projectName,
     type: "project",
     template,
-    projectType: projectTypes[template],
     created: getDanishDateTime(),
-    run: runCommands[template],
+    run: null,
+    actions: [],
+    links: [],
+    ...templateMetadata[template],
   };
 
   try {

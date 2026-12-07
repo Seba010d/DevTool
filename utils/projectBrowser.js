@@ -26,8 +26,7 @@ function loadProjectConfig(projectPath) {
   }
 }
 
-function getProjectType(projectPath) {
-  const config = loadProjectConfig(projectPath);
+function getProjectType(projectPath, config = loadProjectConfig(projectPath)) {
 
   if (!config) {
     return null;
@@ -91,13 +90,22 @@ function getEntries(currentPath) {
   return sortEntries(entries);
 }
 
+function getTags(config) {
+  return Array.isArray(config?.tags)
+    ? config.tags.filter((tag) => typeof tag === "string" && tag.trim()).map((tag) => tag.trim())
+    : [];
+}
+
 function getProjectDetailFields(entry) {
   if (!entry) return [];
 
   if (entry.type === "project") {
     const config = loadProjectConfig(entry.path);
+    const tags = getTags(config);
     return [
       ["Name", entry.name],
+      ...(typeof config?.description === "string" && config.description.trim() ? [["Description", config.description.trim()]] : []),
+      ...(tags.length ? [["Tags", tags.join(", ")]] : []),
       ["Type", entry.projectType || "Project"],
       ["Template", config?.template || "Imported or unspecified"],
       ["Run command", config?.run || "Not set"],
@@ -118,7 +126,7 @@ function getProjectDetailFields(entry) {
   ];
 }
 
-const detailFields = 5;
+const detailFields = 7;
 const detailRows = detailFields + 3;
 
 function renderProjectDetails(entry, currentPath) {
@@ -180,7 +188,7 @@ async function searchProjects(startPath) {
 
   const query = (
     await input({
-      message: "Project name or type:",
+      message: "Project name, type, tag, or description:",
     })
   )
     .trim()
@@ -192,9 +200,14 @@ async function searchProjects(startPath) {
   }
 
   const matches = scanProjects(startPath).filter((projectPath) => {
-    const nameMatches = path.basename(projectPath).toLowerCase().includes(query);
-    const typeMatches = (getProjectType(projectPath) || "Project").toLowerCase().includes(query);
-    return nameMatches || typeMatches;
+    const config = loadProjectConfig(projectPath);
+    const searchable = [
+      path.basename(projectPath),
+      getProjectType(projectPath, config) || "Project",
+      config?.description,
+      ...getTags(config),
+    ];
+    return searchable.some((value) => typeof value === "string" && value.toLowerCase().includes(query));
   });
 
   if (!matches.length) {
@@ -202,7 +215,7 @@ async function searchProjects(startPath) {
 
     drawHeader("DEVTOOL", "Search");
 
-    info(`No projects matching "${query}" by name or type were found.`);
+    info(`No projects matching "${query}" were found.`);
 
     writeLine("");
     console.log("  Press any key to continue...");

@@ -33,6 +33,18 @@ function getProjectConfig(projectPath) {
   }
 }
 
+function getLinkChoices(projectConfig) {
+  if (!Array.isArray(projectConfig?.links)) return [];
+
+  return projectConfig.links.flatMap((link) => {
+    if (typeof link?.name !== "string" || !link.name.trim() || typeof link.url !== "string") return [];
+    const url = URL.canParse(link.url) ? new URL(link.url) : null;
+    if (!url || !["http:", "https:"].includes(url.protocol)) return [];
+
+    return [{ name: link.name.trim(), icon: "🌐", value: "link", url: url.href }];
+  });
+}
+
 async function openMenu(projectPath) {
   const config = loadConfig();
   const editors = {
@@ -59,6 +71,7 @@ async function openMenu(projectPath) {
       icon: "⌨️",
       value: "terminal",
     },
+    ...getLinkChoices(getProjectConfig(projectPath)),
   ];
 
   let selectedIndex = 0;
@@ -95,7 +108,8 @@ async function openMenu(projectPath) {
         continue;
       }
 
-      const choice = choices[selectedIndex].value;
+      const selected = choices[selectedIndex];
+      const choice = selected.value;
 
       disableKeyboard();
 
@@ -117,6 +131,14 @@ async function openMenu(projectPath) {
         await input({
           message: "Press Enter to continue",
         });
+      }
+
+      if (choice === "link") {
+        const errorObject = await runCommand("open", [selected.url]);
+        if (errorObject) error(`Could not open link: ${errorObject.message}`);
+        else success(`Opened ${selected.name}.`);
+
+        await input({ message: "Press Enter to continue" });
       }
 
       if (choice === "terminal") {
@@ -238,6 +260,9 @@ async function showProjectInfo(projectPath) {
   console.log("");
 
   console.log(`  Name       ${config?.name || path.basename(projectPath)}`);
+  if (typeof config?.description === "string" && config.description.trim()) {
+    console.log(`  Description  ${config.description.trim()}`);
+  }
   console.log(`  Type       ${config?.projectType || "unknown"}`);
   console.log(`  Template   ${config?.template || "unknown"}`);
   console.log(`  Created    ${config?.created || "unknown"}`);
