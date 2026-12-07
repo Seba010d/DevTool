@@ -21,6 +21,10 @@ const createJavaScriptProject = require("./templates/javascript");
 const createBoilerplateProject = require("./templates/boilerplate");
 const createTypeScriptProject = require("./templates/typescript");
 const stageProject = require("./utils/stageProject");
+const getTemplateChoices = require("./utils/templateChoices");
+const projectActions = require("./utils/projectActions");
+const isProject = require("./utils/projectDetector");
+const installDependencies = require("./utils/installDependencies");
 const scanProjects = require("./utils/projectScanner");
 
 function readJsonFile(filePath) {
@@ -116,7 +120,12 @@ async function createProject() {
 
   const config = loadConfig();
 
-  const projectLocation = await chooseFolder(config.lastProjectLocation);
+  const startLocations = {
+    main: config.projectsLocation,
+    last: config.lastProjectLocation,
+    fixed: config.fixedProjectLocation,
+  };
+  const projectLocation = await chooseFolder(startLocations[config.creationLocation] || config.lastProjectLocation);
 
   if (!projectLocation) {
     return;
@@ -140,62 +149,14 @@ async function createProject() {
     return;
   }
 
-  const templateChoices = [
-    {
-      name: "Empty project",
-      icon: "📁",
-      iconColor: colors.gray,
-      value: "empty",
-    },
-    {
-      name: "Node.js project",
-      icon: "📦",
-      iconColor: colors.brightGreen,
-      value: "node",
-    },
-    {
-      name: "Node.js + TypeScript",
-      icon: "📘",
-      iconColor: colors.brightBlue,
-      value: "typescript",
-    },
-    {
-      name: "Node.js + Express",
-      icon: "📦",
-      iconColor: colors.brightPurple,
-      value: "express",
-    },
-    {
-      name: "Web",
-      icon: "🌐",
-      iconColor: colors.brightCyan,
-      value: "web",
-    },
-    {
-      name: "Web + SCSS",
-      icon: "🌐",
-      iconColor: colors.brightPurple,
-      value: "web-scss",
-    },
-    {
-      name: "JavaScript App",
-      icon: "📜",
-      iconColor: colors.brightYellow,
-      value: "javascript",
-    },
-    {
-      name: "Boilerplate",
-      icon: "📦",
-      iconColor: colors.brightCyan,
-      value: "boilerplate",
-    },
-  ];
+  const templateChoices = getTemplateChoices();
 
   const templateResult = await selectMenu({
     title: "DEVTOOL",
     subtitle: "Create a new project",
     section: "TEMPLATES",
     choices: templateChoices,
+    selectedIndex: Math.max(0, templateChoices.findIndex(({ value }) => value === config.favoriteTemplate)),
   });
 
   if (templateResult.action === "back") {
@@ -263,8 +224,31 @@ async function createProject() {
     return;
   }
 
-  config.lastProjectLocation = projectLocation;
-  saveConfig(config);
+  saveConfig({ ...loadConfig(), lastProjectLocation: projectLocation });
+
+  const manifest = readJsonFile(path.join(projectPath, "package.json"));
+  const hasDependencies = [manifest?.dependencies, manifest?.devDependencies, manifest?.optionalDependencies, manifest?.peerDependencies]
+    .some((dependencies) => Object.keys(dependencies || {}).length > 0);
+  let install = hasDependencies && config.installOnCreate === "always";
+
+  if (hasDependencies && config.installOnCreate === "ask") {
+    const answer = await selectMenu({
+      title: "DEVTOOL",
+      subtitle: projectName,
+      section: "INSTALL DEPENDENCIES",
+      choices: [
+        { name: "Install now", value: true },
+        { name: "Skip", value: false },
+      ],
+    });
+    install = answer.value === true;
+  }
+
+  let installError;
+  if (install) {
+    drawHeader("DEVTOOL / INSTALL", projectName);
+    installError = await installDependencies(projectPath);
+  }
 
   console.clear();
 
@@ -273,9 +257,11 @@ async function createProject() {
   console.log(`${colors.brightCyan}  PROJECT READY${colors.reset}`);
   console.log("");
 
-  success(`📦 Created ${projectName}`);
+  success(`Created ${projectName}`);
+  if (installError) error(installError);
+  else if (install) success("Dependencies installed.");
 
-  console.log(`  📁 Location: ${projectPath}`);
+  console.log(`  Location: ${projectPath}`);
 
   enableKeyboard();
 
@@ -349,14 +335,14 @@ async function importExistingProject() {
   console.clear();
   drawHeader("DEVTOOL", "Project imported");
   success(`Imported ${metadata.name}`);
-  console.log(`  📁 Location: ${projectPath}`);
+  console.log(`  Location: ${projectPath}`);
   enableKeyboard();
   await waitForKey();
   disableKeyboard();
 }
 
 async function main() {
-  loadConfig();
+  const config = loadConfig();
 
   if (process.argv[2] === "create") {
     await createProject();
@@ -379,6 +365,15 @@ async function main() {
 
     process.exitCode = 1;
     return;
+  }
+
+  if (config.startupView === "projects") await listProjects();
+  if (config.startupView === "recent") {
+    const recent = config.recentProjects.find((projectPath) =>
+      isProject(projectPath),
+    );
+    if (recent) await projectActions(recent);
+    else await listProjects();
   }
 
   while (true) {

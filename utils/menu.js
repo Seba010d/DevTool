@@ -1,6 +1,7 @@
 const { renderFrame, writeLine } = require("./terminalFrame");
 const { enableKeyboard, disableKeyboard, waitForKey } = require("./keyboard");
 const { drawHeader, getWidth, getDisplayWidth, padText, truncateText } = require("./ui");
+const { loadConfig } = require("./config");
 const { colors } = require("./colors");
 
 const DEFAULT_KEYBINDINGS = "↑↓ Navigate    Enter Select    Q Back";
@@ -42,11 +43,11 @@ function drawKeybindings(bindings) {
   getKeybindingLines(bindings).forEach((bindingLine) => writeLine(`  ${bindingLine}`));
 }
 
-function renderChoice(choice, selected) {
+function renderChoice(choice, selected, showIcons = loadConfig().showIcons) {
   const width = getWidth() - 4;
-  const iconCell = padText(choice.icon || "", 2);
+  const iconCell = showIcons ? `${padText(choice.icon || "", 2)}  ` : "";
   const marker = selected ? "▌" : " ";
-  const prefix = `${marker} ${iconCell}  `;
+  const prefix = `${marker} ${iconCell}`;
   const meta = getWidth() >= 54 && choice.meta ? truncateText(choice.meta, Math.floor(width * 0.25)) : "";
   const nameWidth = width - getDisplayWidth(prefix) - (meta ? getDisplayWidth(meta) + 2 : 0);
   const name = truncateText(choice.name, nameWidth);
@@ -54,11 +55,12 @@ function renderChoice(choice, selected) {
   const styledIcon = choice.iconColor ? `${choice.iconColor}${iconCell}${colors.reset}` : iconCell;
   const styledMarker = selected ? `${colors.brightCyan}${marker}${colors.reset}` : marker;
   const styledName = selected ? `${colors.brightCyan}\x1b[1m${name}${colors.reset}` : name;
-  return `${styledMarker} ${styledIcon}  ${padText(styledName, nameWidth)}${meta ? `  ${metaColor}${meta}${colors.reset}` : ""}`;
+  return `${styledMarker} ${styledIcon}${padText(styledName, nameWidth)}${meta ? `  ${metaColor}${meta}${colors.reset}` : ""}`;
 }
 
 function renderChoiceList({ section, choices, selectedIndex = 0, emptyMessage = "No items to show.", maxVisibleChoices = null }) {
   const width = getWidth();
+  const { showIcons, compactMenus } = loadConfig();
   const visibleCount = Number.isInteger(maxVisibleChoices) && maxVisibleChoices > 0 ? Math.min(choices.length, maxVisibleChoices) : choices.length;
   const firstIndex = Math.max(0, Math.min(selectedIndex - Math.floor(visibleCount / 2), choices.length - visibleCount));
   const visibleChoices = choices.slice(firstIndex, firstIndex + visibleCount);
@@ -73,12 +75,12 @@ function renderChoiceList({ section, choices, selectedIndex = 0, emptyMessage = 
     writeLine(`    ${colors.gray}${visibleMessage}${colors.reset}`);
   } else {
     visibleChoices.forEach((choice, index) => {
-      const row = renderChoice(choice, firstIndex + index === selectedIndex);
+      const row = renderChoice(choice, firstIndex + index === selectedIndex, showIcons);
       writeLine(`  ${row}`);
     });
   }
 
-  writeLine(`  ${colors.gray}${"─".repeat(width - 4)}${colors.reset}`);
+  if (!compactMenus) writeLine(`  ${colors.gray}${"─".repeat(width - 4)}${colors.reset}`);
 }
 
 function renderMenu({ title, subtitle, section, choices, selectedIndex = 0, header, footer = DEFAULT_KEYBINDINGS }) {
@@ -90,13 +92,14 @@ function renderMenu({ title, subtitle, section, choices, selectedIndex = 0, head
     }
 
     const rows = process.stdout.rows || 24;
+    const compact = loadConfig().compactMenus;
     const footerRows = 1 + getKeybindingLines(footer).length;
 
     renderChoiceList({
       section,
       choices,
       selectedIndex,
-      maxVisibleChoices: Math.max(1, rows - 5 - footerRows),
+      maxVisibleChoices: Math.max(1, rows - (compact ? 4 : 5) - footerRows),
     });
     drawKeybindings(footer);
   });

@@ -89,7 +89,9 @@ Choose **Import existing project** from the main menu to register a folder in th
 
 Open a project and choose **Run** to see its npm scripts, such as **Start**, **Build**, or **Watch** for Boilerplate. You can also install dependencies from this menu.
 
-For projects with an `index.html` file, **Preview in browser** opens a local server in macOS Terminal and launches your default browser. Press Ctrl+C in that Terminal window to stop the server.
+For projects with an `index.html` file, **Preview in browser** starts a local server and opens your default browser. Disable **Open browser for previews** to print the URL in the terminal instead. Press Ctrl+C in the terminal window to stop the server.
+
+Use **Manage → Preview port** to set a fixed port for the project's preview server. Enter `0` to let DevTool pick an available port. The fixed port is stored as the numeric `previewPort` field in the project's `.devtool.json`. If the fixed port is in use, preview reports the error.
 
 ## Project locations and settings
 
@@ -97,10 +99,13 @@ By default, DevTool looks for a `Github` folder in your home directory. If it do
 
 Open **Settings** to:
 
-- Change the main projects directory.
-- Choose the last-used project creation location.
-- Change the color theme.
-- Reset DevTool's settings.
+- Choose where the new project folder picker starts. It can start in your main projects folder, the last-used folder, or a fixed folder.
+- Set a favorite template to highlight when creating projects, and choose whether to skip, prompt for, or automatically install npm dependencies.
+- Choose VS Code, Cursor, or a custom editor executable for **Open**. DevTool passes the project folder as an argument to the executable.
+- Sort projects alphabetically or by when you last opened them in DevTool.
+- Launch into the main menu, the project list, or the last opened project.
+- Choose macOS Terminal or iTerm2 and set whether previews launch your browser.
+- Change the color theme, hide menu emojis, enable compact menus, or reset settings.
 
 Settings are saved to:
 

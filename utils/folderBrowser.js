@@ -8,6 +8,7 @@ const { drawHeader, drawSection, info } = require("./ui");
 const { colors } = require("./colors");
 const { enableKeyboard, disableKeyboard, waitForKey } = require("./keyboard");
 const { drawKeybindings, getKeybindingLines, renderChoiceList, moveSelection, isBackKey } = require("./menu");
+const { loadConfig } = require("./config");
 const isProject = require("./projectDetector");
 
 function renderFolderList(currentPath, entries, choices, selectedIndex) {
@@ -18,7 +19,7 @@ function renderFolderList(currentPath, entries, choices, selectedIndex) {
     const actionChoices = choices.slice(entries.length);
     const footer = "↑↓ Move    Enter Open or choose    Q Cancel";
     const rows = process.stdout.rows || 24;
-    const compact = rows < 18;
+    const compact = rows < 18 || loadConfig().compactMenus;
     const reservedRows = 8 + actionChoices.length + (compact ? 0 : 1) + getKeybindingLines(footer).length;
 
     renderChoiceList({

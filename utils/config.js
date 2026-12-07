@@ -36,6 +36,19 @@ function getDefaultConfig() {
     projectsLocation,
     lastProjectLocation: projectsLocation,
     theme: "ocean",
+    editor: "code",
+    customEditor: "",
+    creationLocation: "last",
+    fixedProjectLocation: "",
+    projectSort: "name",
+    favoriteTemplate: "empty",
+    installOnCreate: "skip",
+    openPreviewBrowser: true,
+    terminal: "terminal",
+    startupView: "menu",
+    showIcons: true,
+    compactMenus: false,
+    recentProjects: [],
   };
 }
 
@@ -62,6 +75,7 @@ function loadConfig() {
     projectsLocation,
     lastProjectLocation,
     theme,
+    recentProjects: Array.isArray(config.recentProjects) ? config.recentProjects.filter((item) => typeof item === "string" && path.isAbsolute(item)) : [],
   };
 }
 

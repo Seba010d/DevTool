@@ -1,13 +1,14 @@
 const fs = require("fs");
 const path = require("path");
 const { input } = require("@inquirer/prompts");
-const { execFile, spawn } = require("child_process");
+const { execFile } = require("child_process");
 
 const chooseFolder = require("./folderBrowser");
 const { getRunChoices, runProject } = require("./projectRunner");
 const publishProject = require("./publishProject");
+const installDependencies = require("./installDependencies");
 const openTerminal = require("./openTerminal");
-const { loadConfig } = require("./config");
+const { loadConfig, saveConfig } = require("./config");
 const { drawHeader, drawSection, success, error } = require("./ui");
 const { enableKeyboard, disableKeyboard, clearScreen, waitForKey } = require("./keyboard");
 const { drawKeybindings, renderMenu, moveSelection, isBackKey } = require("./menu");
@@ -33,9 +34,18 @@ function getProjectConfig(projectPath) {
 }
 
 async function openMenu(projectPath) {
+  const config = loadConfig();
+  const editors = {
+    code: { name: "VS Code", executable: "code" },
+    cursor: { name: "Cursor", executable: "cursor" },
+    custom: { name: "custom editor", executable: config.customEditor },
+  };
+  const editor = config.editor === "custom" && config.customEditor
+    ? editors.custom
+    : config.editor === "cursor" ? editors.cursor : editors.code;
   const choices = [
     {
-      name: "VS Code",
+      name: editor.name,
       icon: "💻",
       value: "code",
     },
@@ -90,9 +100,9 @@ async function openMenu(projectPath) {
       disableKeyboard();
 
       if (choice === "code") {
-        const errorObject = await runCommand("code", [projectPath]);
-        if (errorObject) error(`Could not open VS Code: ${errorObject.message}`);
-        else success("Opened project in VS Code.");
+        const errorObject = await runCommand(editor.executable, [projectPath]);
+        if (errorObject) error(`Could not open ${editor.name}: ${errorObject.message}`);
+        else success(`Opened project in ${editor.name}.`);
 
         await input({
           message: "Press Enter to continue",
@@ -111,10 +121,10 @@ async function openMenu(projectPath) {
 
       if (choice === "terminal") {
         try {
-          await openTerminal(projectPath);
-          success("Opened project in Terminal.");
+          const terminal = await openTerminal(projectPath);
+          success(`Opened project in ${terminal}.`);
         } catch (errorObject) {
-          error(`Could not open Terminal: ${errorObject.message}`);
+          error(`Could not open terminal: ${errorObject.message}`);
         }
 
         await input({ message: "Press Enter to continue" });
@@ -201,23 +211,9 @@ async function runMenu(projectPath) {
         drawSection("INSTALLING DEPENDENCIES");
         console.log("");
 
-        const child = spawn("npm", ["install"], {
-          cwd: projectPath,
-          stdio: "inherit",
-        });
-
-        const installResult = await new Promise((resolve) => {
-          child.once("error", (errorObject) => resolve({ error: errorObject }));
-          child.once("close", (code, signal) => resolve({ code, signal }));
-        });
-
-        if (installResult.error) {
-          error(`Could not start npm: ${installResult.error.message}`);
-        } else if (installResult.code === 0) {
-          success("Dependencies installed.");
-        } else {
-          error(`npm install failed${installResult.code == null ? ` (${installResult.signal || "unknown error"})` : ` with exit code ${installResult.code}`}.`);
-        }
+        const installError = await installDependencies(projectPath);
+        if (installError) error(installError);
+        else success("Dependencies installed.");
 
         await input({
           message: "Press Enter to continue",
@@ -425,12 +421,47 @@ async function deleteProject(projectPath) {
   return true;
 }
 
+async function setPreviewPort(projectPath) {
+  const configPath = path.join(projectPath, ".devtool.json");
+
+  try {
+    const config = JSON.parse(fs.readFileSync(configPath, "utf8"));
+    if (!config || typeof config !== "object" || Array.isArray(config)) {
+      throw new Error("Expected a JSON object in .devtool.json.");
+    }
+
+    const value = (await input({
+      message: "Preview port (0 selects an available port)",
+      default: String(config.previewPort || 0),
+      validate: (value) => {
+        const port = value.trim();
+        return (/^\d+$/.test(port) && Number(port) <= 65535)
+          || "Enter a port from 0 to 65535.";
+      },
+    })).trim();
+
+    if (Number(value)) config.previewPort = Number(value);
+    else delete config.previewPort;
+    fs.writeFileSync(configPath, JSON.stringify(config, null, 2) + "\n");
+    success(Number(value) ? `Preview port set to ${Number(value)}.` : "Preview uses an available port.");
+  } catch (errorObject) {
+    if (errorObject.name === "ExitPromptError") return;
+    error(`Could not set preview port: ${errorObject.message}`);
+  }
+  await input({ message: "Press Enter to continue" });
+}
+
 async function manageMenu(projectPath) {
   const choices = [
     {
       name: "Project information",
       icon: "ℹ️",
       value: "info",
+    },
+    {
+      name: "Preview port",
+      icon: "🌐",
+      value: "port",
     },
     {
       name: "Rename project",
@@ -492,6 +523,12 @@ async function manageMenu(projectPath) {
         await showProjectInfo(projectPath);
       }
 
+      if (choice === "port") {
+        disableKeyboard();
+        await setPreviewPort(projectPath);
+        enableKeyboard();
+      }
+
       if (choice === "rename") {
         projectPath = await renameProject(projectPath);
       }
@@ -516,7 +553,17 @@ async function manageMenu(projectPath) {
   }
 }
 
+function updateRecentProjects(projectPath, previousPath = projectPath) {
+  const config = loadConfig();
+  const recent = config.recentProjects.filter((item) => item !== previousPath && item !== projectPath);
+  if (projectPath) recent.unshift(projectPath);
+  if (JSON.stringify(recent) !== JSON.stringify(config.recentProjects)) {
+    saveConfig({ ...config, recentProjects: recent });
+  }
+}
+
 async function projectActions(projectPath) {
+  updateRecentProjects(projectPath);
   const choices = [
     {
       name: "Open",
@@ -596,9 +643,11 @@ async function projectActions(projectPath) {
         const result = await manageMenu(projectPath);
 
         if (result.deleted) {
+          updateRecentProjects(null, projectPath);
           return;
         }
 
+        if (result.path !== projectPath) updateRecentProjects(result.path, projectPath);
         projectPath = result.path;
 
         enableKeyboard();

@@ -5,6 +5,7 @@ const { input } = require("@inquirer/prompts");
 
 const isProject = require("./projectDetector");
 const scanProjects = require("./projectScanner");
+const { loadConfig } = require("./config");
 const projectActions = require("./projectActions");
 const { drawHeader, drawSection, drawInfoPanel, getWidth, truncateText, info, error } = require("./ui");
 const { colors } = require("./colors");
@@ -56,8 +57,19 @@ function getProjectType(projectPath) {
   }
 }
 
+function sortEntries(entries) {
+  const { projectSort, recentProjects } = loadConfig();
+  const order = new Map(recentProjects.map((projectPath, index) => [projectPath, index]));
+  const rank = (entry) => entry.type === "project" ? (order.get(entry.path) ?? order.size) : order.size;
+
+  return entries.sort((a, b) => {
+    const byName = a.name.localeCompare(b.name, undefined, { sensitivity: "base" });
+    return projectSort === "recent" ? rank(a) - rank(b) || byName : byName;
+  });
+}
+
 function getEntries(currentPath) {
-  return fs
+  const entries = fs
     .readdirSync(currentPath, {
       withFileTypes: true,
     })
@@ -74,12 +86,9 @@ function getEntries(currentPath) {
         icon: project ? "📦" : "📁",
         projectType: project ? getProjectType(entryPath) : null,
       };
-    })
-    .sort((a, b) =>
-      a.name.localeCompare(b.name, undefined, {
-        sensitivity: "base",
-      }),
-    );
+    });
+
+  return sortEntries(entries);
 }
 
 function getProjectDetailFields(entry) {
@@ -144,7 +153,7 @@ function renderProjectList(startPath, currentPath, entries, selectedIndex) {
     const folderCount = entries.length - projectCount;
     const footer = "↑↓ Move    Enter Open    / Search    Q Back";
     const rows = process.stdout.rows || 24;
-    const compact = rows < 24;
+    const compact = rows < 24 || loadConfig().compactMenus;
     const footerRows = 1 + getKeybindingLines(footer).length;
     renderChoiceList({
       section: `PROJECTS · ${projectCount} PROJECTS · ${folderCount} FOLDERS`,
@@ -205,13 +214,13 @@ async function searchProjects(startPath) {
     return;
   }
 
-  const entries = matches.map((projectPath) => ({
+  const entries = sortEntries(matches.map((projectPath) => ({
     name: path.basename(projectPath),
     path: projectPath,
     type: "project",
     icon: "📦",
     projectType: getProjectType(projectPath),
-  }));
+  })));
 
   enableKeyboard();
 
@@ -221,7 +230,7 @@ async function searchProjects(startPath) {
     renderFrame(() => {
       const footer = "↑↓ Move    Enter Open    Q Back";
       const rows = process.stdout.rows || 24;
-      const compact = rows < 24;
+      const compact = rows < 24 || loadConfig().compactMenus;
       const footerRows = 1 + getKeybindingLines(footer).length;
       drawHeader("DEVTOOL", "Search", false);
       renderChoiceList({
