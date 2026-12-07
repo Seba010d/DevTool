@@ -8,17 +8,15 @@ const DEFAULT_KEYBINDINGS = "↑↓ Navigate    Enter Select    Q Back";
 function getKeybindingLines(bindings = DEFAULT_KEYBINDINGS) {
   const keyNames = /^(↑↓|Enter|Return|Q|Esc|Escape|\/|Ctrl\+C|Any key|Press any key)(?=\s|$)/i;
   const maxLineWidth = getWidth() - 4;
-  const visibleParts = bindings
-    .split(/\s{2,}/)
-    .map((binding) => {
-      const match = binding.match(keyNames);
-      if (!match) return `${colors.gray}${truncateText(binding, maxLineWidth)}${colors.reset}`;
-      const key = match[0];
-      const label = binding.slice(key.length).trim();
-      const keycap = ` ${key} `;
-      const labelWidth = maxLineWidth - getDisplayWidth(keycap) - 1;
-      return `${colors.brightCyan}\x1b[7m${keycap}${colors.reset}${label && labelWidth > 0 ? ` ${colors.gray}${truncateText(label, labelWidth)}${colors.reset}` : ""}`;
-    });
+  const visibleParts = bindings.split(/\s{2,}/).map((binding) => {
+    const match = binding.match(keyNames);
+    if (!match) return `${colors.gray}${truncateText(binding, maxLineWidth)}${colors.reset}`;
+    const key = match[0];
+    const label = binding.slice(key.length).trim();
+    const keycap = ` ${key} `;
+    const labelWidth = maxLineWidth - getDisplayWidth(keycap) - 1;
+    return `${colors.brightCyan}\x1b[7m${keycap}${colors.reset}${label && labelWidth > 0 ? ` ${colors.gray}${truncateText(label, labelWidth)}${colors.reset}` : ""}`;
+  });
   const separator = "   ";
   const bindingLines = [];
   let line = "";
@@ -49,9 +47,7 @@ function renderChoice(choice, selected) {
   const iconCell = padText(choice.icon || "", 2);
   const marker = selected ? "▌" : " ";
   const prefix = `${marker} ${iconCell}  `;
-  const meta = getWidth() >= 54 && choice.meta
-    ? truncateText(choice.meta, Math.floor(width * 0.25))
-    : "";
+  const meta = getWidth() >= 54 && choice.meta ? truncateText(choice.meta, Math.floor(width * 0.25)) : "";
   const nameWidth = width - getDisplayWidth(prefix) - (meta ? getDisplayWidth(meta) + 2 : 0);
   const name = truncateText(choice.name, nameWidth);
   const metaColor = choice.meta === "Folder" ? colors.brightBlue : choice.meta === "Project" ? colors.brightGreen : colors.gray;
@@ -63,9 +59,7 @@ function renderChoice(choice, selected) {
 
 function renderChoiceList({ section, choices, selectedIndex = 0, emptyMessage = "No items to show.", maxVisibleChoices = null }) {
   const width = getWidth();
-  const visibleCount = Number.isInteger(maxVisibleChoices) && maxVisibleChoices > 0
-    ? Math.min(choices.length, maxVisibleChoices)
-    : choices.length;
+  const visibleCount = Number.isInteger(maxVisibleChoices) && maxVisibleChoices > 0 ? Math.min(choices.length, maxVisibleChoices) : choices.length;
   const firstIndex = Math.max(0, Math.min(selectedIndex - Math.floor(visibleCount / 2), choices.length - visibleCount));
   const visibleChoices = choices.slice(firstIndex, firstIndex + visibleCount);
   const title = section || "OPTIONS";

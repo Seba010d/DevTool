@@ -314,7 +314,12 @@ async function renameProject(projectPath) {
   if (fs.existsSync(packagePath)) {
     try {
       const packageJson = JSON.parse(fs.readFileSync(packagePath, "utf8"));
-      packageJson.name = newName.toLowerCase().replace(/[^a-z0-9-]/g, "-").replace(/-+/g, "-").replace(/^-|-$/g, "") || "project";
+      packageJson.name =
+        newName
+          .toLowerCase()
+          .replace(/[^a-z0-9-]/g, "-")
+          .replace(/-+/g, "-")
+          .replace(/^-|-$/g, "") || "project";
       fs.writeFileSync(packagePath, JSON.stringify(packageJson, null, 2) + "\n");
     } catch {}
   }

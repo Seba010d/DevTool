@@ -4,7 +4,12 @@ const path = require("path");
 function createNodeProject(projectPath) {
   const projectName = path.basename(projectPath);
   const packageJson = {
-    name: projectName.toLowerCase().replace(/[^a-z0-9-]/g, "-").replace(/-+/g, "-").replace(/^-|-$/g, "") || "node-project",
+    name:
+      projectName
+        .toLowerCase()
+        .replace(/[^a-z0-9-]/g, "-")
+        .replace(/-+/g, "-")
+        .replace(/^-|-$/g, "") || "node-project",
     version: "1.0.0",
     private: true,
     main: "index.js",

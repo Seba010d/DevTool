@@ -20,9 +20,7 @@ function getRunChoices(projectPath, projectConfig) {
       if (typeof script !== "string" || !script.trim()) continue;
 
       const command = "npm run -- " + shellQuote(name);
-      const existing = choices.find((choice) =>
-        choice.command === "npm run " + name || (name === "start" && choice.command === "npm start")
-      );
+      const existing = choices.find((choice) => choice.command === "npm run " + name || (name === "start" && choice.command === "npm start"));
       const label = { build: "Build", watch: "Watch", dev: "Development", start: "Start" };
       const choice = { name: Object.hasOwn(label, name) ? label[name] : "npm run " + name, icon: "🚀", command };
       if (existing) Object.assign(existing, choice);
@@ -34,9 +32,7 @@ function getRunChoices(projectPath, projectConfig) {
     }
   }
 
-  const entry = ["index.html", "Index.html"].find((file) =>
-    fs.statSync(path.join(projectPath, file), { throwIfNoEntry: false })?.isFile()
-  );
+  const entry = ["index.html", "Index.html"].find((file) => fs.statSync(path.join(projectPath, file), { throwIfNoEntry: false })?.isFile());
   if (entry) {
     const previewPath = path.join(__dirname, "previewServer.js");
     const command = [process.execPath, previewPath, entry].map(shellQuote).join(" ");

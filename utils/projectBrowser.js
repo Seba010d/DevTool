@@ -115,11 +115,15 @@ const detailRows = detailFields + 3;
 function renderProjectDetails(entry, currentPath) {
   writeLine("");
   if (!entry) {
-    drawInfoPanel("FOLDER DETAILS", [
-      ["Status", "No projects or folders here yet"],
-      ["Next", "Create a project from the main menu"],
-      ["Location", currentPath],
-    ], detailFields);
+    drawInfoPanel(
+      "FOLDER DETAILS",
+      [
+        ["Status", "No projects or folders here yet"],
+        ["Next", "Create a project from the main menu"],
+        ["Location", currentPath],
+      ],
+      detailFields,
+    );
     return;
   }
 

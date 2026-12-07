@@ -3,7 +3,12 @@ const path = require("path");
 
 function createExpressProject(projectPath) {
   const displayName = path.basename(projectPath);
-  const projectName = displayName.toLowerCase().replace(/[^a-z0-9-]/g, "-").replace(/-+/g, "-").replace(/^-|-$/g, "") || "express-project";
+  const projectName =
+    displayName
+      .toLowerCase()
+      .replace(/[^a-z0-9-]/g, "-")
+      .replace(/-+/g, "-")
+      .replace(/^-|-$/g, "") || "express-project";
 
   const packageJson = {
     name: projectName,

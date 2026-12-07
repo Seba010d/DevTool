@@ -119,9 +119,7 @@ function drawInfoPanel(title, fields = [], bodyRows = null) {
     if (line) lines.push(line);
 
     lines.forEach((fieldLine, index) => {
-      const formatted = index === 0
-        ? `${colors.brightCyan}${fieldLine.slice(0, labelWidth)}${colors.reset}  ${colors.white}${fieldLine.slice(labelWidth + 2)}${colors.reset}`
-        : `  ${colors.white}${fieldLine}${colors.reset}`;
+      const formatted = index === 0 ? `${colors.brightCyan}${fieldLine.slice(0, labelWidth)}${colors.reset}  ${colors.white}${fieldLine.slice(labelWidth + 2)}${colors.reset}` : `  ${colors.white}${fieldLine}${colors.reset}`;
       panelLines.push(`${colors.gray}│${colors.reset} ${padText(formatted, innerWidth)} ${colors.gray}│${colors.reset}`);
     });
   }
@@ -180,9 +178,13 @@ function drawStatus(kind, message) {
   writeLine("");
 }
 
-function success(message) { drawStatus("SUCCESS", message); }
+function success(message) {
+  drawStatus("SUCCESS", message);
+}
 
-function error(message) { drawStatus("ERROR", message); }
+function error(message) {
+  drawStatus("ERROR", message);
+}
 
 function info(message) {
   writeLine(`${colors.gray}  ${message}${colors.reset}`);

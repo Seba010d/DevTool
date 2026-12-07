@@ -27,8 +27,7 @@ const contentTypes = new Map([
 ]);
 
 function isPublicPath(relativePath) {
-  return relativePath && !path.isAbsolute(relativePath) &&
-    !relativePath.split(path.sep).some((part) => part.startsWith("."));
+  return relativePath && !path.isAbsolute(relativePath) && !relativePath.split(path.sep).some((part) => part.startsWith("."));
 }
 
 async function startPreview(entryFile) {

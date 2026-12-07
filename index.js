@@ -34,9 +34,7 @@ function readJsonFile(filePath) {
 function projectIdentities(projectPath) {
   const metadata = readJsonFile(path.join(projectPath, ".devtool.json"));
   const packageJson = readJsonFile(path.join(projectPath, "package.json"));
-  return [metadata.name, packageJson.name, path.basename(projectPath)]
-    .filter((name) => typeof name === "string" && name.trim())
-    .map((name) => name.trim().toLowerCase());
+  return [metadata.name, packageJson.name, path.basename(projectPath)].filter((name) => typeof name === "string" && name.trim()).map((name) => name.trim().toLowerCase());
 }
 
 function getDanishDateTime() {
@@ -143,55 +141,55 @@ async function createProject() {
   }
 
   const templateChoices = [
-      {
-        name: "Empty project",
-        icon: "📁",
-        iconColor: colors.gray,
-        value: "empty",
-      },
-      {
-        name: "Node.js project",
-        icon: "📦",
-        iconColor: colors.brightGreen,
-        value: "node",
-      },
-      {
-        name: "Node.js + TypeScript",
-        icon: "📘",
-        iconColor: colors.brightBlue,
-        value: "typescript",
-      },
-      {
-        name: "Node.js + Express",
-        icon: "📦",
-        iconColor: colors.brightPurple,
-        value: "express",
-      },
-      {
-        name: "Web",
-        icon: "🌐",
-        iconColor: colors.brightCyan,
-        value: "web",
-      },
-      {
-        name: "Web + SCSS",
-        icon: "🌐",
-        iconColor: colors.brightPurple,
-        value: "web-scss",
-      },
-      {
-        name: "JavaScript App",
-        icon: "📜",
-        iconColor: colors.brightYellow,
-        value: "javascript",
-      },
-      {
-        name: "Boilerplate",
-        icon: "📦",
-        iconColor: colors.brightCyan,
-        value: "boilerplate",
-      },
-    ];
+    {
+      name: "Empty project",
+      icon: "📁",
+      iconColor: colors.gray,
+      value: "empty",
+    },
+    {
+      name: "Node.js project",
+      icon: "📦",
+      iconColor: colors.brightGreen,
+      value: "node",
+    },
+    {
+      name: "Node.js + TypeScript",
+      icon: "📘",
+      iconColor: colors.brightBlue,
+      value: "typescript",
+    },
+    {
+      name: "Node.js + Express",
+      icon: "📦",
+      iconColor: colors.brightPurple,
+      value: "express",
+    },
+    {
+      name: "Web",
+      icon: "🌐",
+      iconColor: colors.brightCyan,
+      value: "web",
+    },
+    {
+      name: "Web + SCSS",
+      icon: "🌐",
+      iconColor: colors.brightPurple,
+      value: "web-scss",
+    },
+    {
+      name: "JavaScript App",
+      icon: "📜",
+      iconColor: colors.brightYellow,
+      value: "javascript",
+    },
+    {
+      name: "Boilerplate",
+      icon: "📦",
+      iconColor: colors.brightCyan,
+      value: "boilerplate",
+    },
+  ];
 
   const templateResult = await selectMenu({
     title: "DEVTOOL",

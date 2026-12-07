@@ -4,7 +4,12 @@ const path = require("path");
 module.exports = function createWeb(projectPath, scss = false) {
   const projectName = path.basename(projectPath);
   const htmlName = projectName.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\"/g, "&quot;").replace(/'/g, "&#39;");
-  const packageName = projectName.toLowerCase().replace(/[^a-z0-9-]/g, "-").replace(/-+/g, "-").replace(/^-|-$/g, "") || "web-project";
+  const packageName =
+    projectName
+      .toLowerCase()
+      .replace(/[^a-z0-9-]/g, "-")
+      .replace(/-+/g, "-")
+      .replace(/^-|-$/g, "") || "web-project";
   const cssPath = path.join(projectPath, "Assets", "Css");
   fs.mkdirSync(cssPath, { recursive: true });
 
@@ -39,12 +44,19 @@ h1 { margin-bottom: 0.5rem; }
   if (scss) {
     fs.mkdirSync(path.join(projectPath, "scss"), { recursive: true });
     fs.writeFileSync(path.join(projectPath, "scss", "style.scss"), `:root {\n  font-family: system-ui, sans-serif;\n  color: #202124;\n  background: #f7f8fa;\n}\n\nbody { min-height: 100vh; margin: 0; display: grid; place-items: center; }\nmain { max-width: 42rem; padding: 2rem; }\n`);
-    fs.writeFileSync(path.join(projectPath, "package.json"), JSON.stringify({
-      name: packageName,
-      version: "1.0.0",
-      private: true,
-      scripts: { build: "sass scss/style.scss Assets/Css/style.css", watch: "sass --watch scss/style.scss:Assets/Css/style.css" },
-      devDependencies: { sass: "^1.108.2" },
-    }, null, 2) + "\n");
+    fs.writeFileSync(
+      path.join(projectPath, "package.json"),
+      JSON.stringify(
+        {
+          name: packageName,
+          version: "1.0.0",
+          private: true,
+          scripts: { build: "sass scss/style.scss Assets/Css/style.css", watch: "sass --watch scss/style.scss:Assets/Css/style.css" },
+          devDependencies: { sass: "^1.108.2" },
+        },
+        null,
+        2,
+      ) + "\n",
+    );
   }
 };

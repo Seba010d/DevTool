@@ -2,11 +2,7 @@ const fs = require("fs");
 const path = require("path");
 const isProject = require("./projectDetector");
 
-const ignoredDirectories = new Set([
-  ".git", ".hg", ".svn", "node_modules", "bower_components", "vendor",
-  "dist", "build", "coverage", ".next", ".nuxt", ".output",
-  ".cache", ".expo", "Pods", "DerivedData", "__pycache__",
-]);
+const ignoredDirectories = new Set([".git", ".hg", ".svn", "node_modules", "bower_components", "vendor", "dist", "build", "coverage", ".next", ".nuxt", ".output", ".cache", ".expo", "Pods", "DerivedData", "__pycache__"]);
 
 function scanProjects(folderPath) {
   let entries;
