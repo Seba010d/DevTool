@@ -11,13 +11,13 @@ npm ci
 npm run build
 ```
 
-Start en lokal HTTP-server fra samme mappe, f.eks. med Python 3.
+Start den lokale udviklingsserver fra samme mappe.
 
 ```sh
-python3 -m http.server 8000 --bind 127.0.0.1
+npm start
 ```
 
-Åbn [http://127.0.0.1:8000](http://127.0.0.1:8000) i browseren. Kør `npm run watch` i en anden terminal for at kompilere SCSS automatisk, når du ændrer en fil.
+Åbn [http://localhost:3000](http://localhost:3000) i browseren. Start `npm run watch` én gang i en anden terminal, og lad den køre, mens du arbejder. Sass bygger CSS automatisk, hver gang du gemmer en SCSS-fil. Genindlæs siden i browseren for at se ændringen.
 
 Ret stilen i `scss/style.scss`. Sass skriver den genererede CSS og dens sourcemap til `assets/css/`. Skriv din JavaScript-kode i `assets/js/index.js`.
 

@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "start": "node assets/js/server.js",
     "build": "sass scss/style.scss assets/css/style.css",
     "watch": "sass --watch --poll scss/style.scss assets/css/style.css"
   },
